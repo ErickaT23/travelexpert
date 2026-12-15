@@ -1,0 +1,261 @@
+/* Cómo funciona: ruta de vuelo interactiva con ilustraciones animadas (sin fotos) */
+.como {
+  position: relative; overflow: hidden;
+  padding: clamp(4.5rem, 8vw, 7rem) 0;
+  background:
+    radial-gradient(60% 70% at 85% 10%, rgba(120, 62, 236, .35), transparent 70%),
+    radial-gradient(50% 60% at 5% 100%, rgba(12, 192, 223, .18), transparent 70%),
+    var(--tinta);
+  color: var(--blanco);
+}
+.como__cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .8rem 3rem; }
+.como__cab .titulo-seccion { max-width: 16ch; }
+.como__intro { max-width: 46ch; }
+.como__intro p { color: rgba(255, 255, 255, .78); font-size: 1.08rem; }
+.como__intro .como__pista-texto { margin-top: .6rem; font-size: .92rem; color: var(--lima); display: inline-flex; align-items: center; gap: .4rem; }
+.como__intro .como__pista-texto::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--lima); animation: latir-lima 1.6s ease-in-out infinite; }
+@keyframes latir-lima { 0%, 100% { box-shadow: 0 0 0 0 rgba(230, 255, 110, .5); } 50% { box-shadow: 0 0 0 7px rgba(230, 255, 110, 0); } }
+
+/* ---------- Ruta con los 4 pasos ---------- */
+.como__ruta {
+  position: relative;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 3rem;
+}
+.como__pista {
+  position: absolute; left: 12.5%; right: 12.5%; top: 27px; height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .28) 0 6px, transparent 6px 14px);
+}
+.como__progreso {
+  position: absolute; left: 0; top: -1px; height: 4px; border-radius: 4px;
+  width: calc(var(--avance, 0) * 100%);
+  background: linear-gradient(90deg, var(--turquesa), var(--lima));
+  transition: width .9s cubic-bezier(.6, 0, .2, 1);
+}
+.como__avion {
+  position: absolute; top: -17px; left: calc(var(--avance, 0) * 100%);
+  width: 36px; height: 36px; margin-left: -18px;
+  display: grid; place-items: center;
+  border-radius: 50%; background: var(--lima); color: var(--tinta);
+  box-shadow: 0 0 0 6px rgba(230, 255, 110, .18), 0 8px 20px -6px rgba(230, 255, 110, .6);
+  transition: left .9s cubic-bezier(.6, 0, .2, 1);
+  z-index: 2;
+}
+.como__avion svg { width: 22px; height: 22px; }
+.como--viajando .como__avion { animation: bache .9s ease-in-out; }
+@keyframes bache { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+
+.como__paso {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: .7rem;
+  padding: 0 .5rem 1rem; border: 0; background: none; color: inherit;
+  font: inherit; cursor: pointer; text-align: center;
+}
+.como__punto {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--f-display); font-weight: 800; font-size: 1.4rem;
+  background: #1E1E24; color: rgba(255, 255, 255, .6);
+  border: 2px solid rgba(255, 255, 255, .22);
+  transition: background-color .4s, color .4s, border-color .4s, transform .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+.como__nombre { font-weight: 600; font-size: .98rem; line-height: 1.25; color: rgba(255, 255, 255, .65); transition: color .3s; max-width: 18ch; }
+.como__paso:hover .como__punto { border-color: var(--lima); color: var(--blanco); transform: scale(1.06); }
+.como__paso:hover .como__nombre { color: var(--blanco); }
+.como__paso--hecho .como__punto { background: var(--turquesa); border-color: var(--turquesa); color: var(--tinta); }
+.como__paso[aria-selected="true"] .como__punto {
+  background: var(--lima); border-color: var(--lima); color: var(--tinta);
+  transform: scale(1.12);
+  /* el avión se posa encima del paso activo */
+  opacity: 0;
+}
+.como__paso[aria-selected="true"] .como__nombre { color: var(--blanco); }
+.como__paso:focus-visible { outline: none; }
+.como__paso:focus-visible .como__punto { outline: 3px solid var(--turquesa); outline-offset: 4px; }
+
+/* barra de tiempo del paso activo */
+.como__barra { width: 64px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; opacity: 0; transition: opacity .3s; }
+.como__barra i { display: block; height: 100%; width: 0; background: var(--lima); }
+.como--auto .como__paso[aria-selected="true"] .como__barra { opacity: 1; }
+.como--auto .como__paso[aria-selected="true"] .como__barra i { animation: avanzar var(--dur, 6.5s) linear forwards; }
+.como--pausa .como__paso[aria-selected="true"] .como__barra i,
+.como--fuera .como__paso[aria-selected="true"] .como__barra i { animation-play-state: paused; }
+@keyframes avanzar { to { width: 100%; } }
+
+/* ---------- Panel del paso ---------- */
+.como__paneles { margin-top: 2.4rem; }
+.como__panel {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem); align-items: center;
+  min-height: 400px;
+  padding: clamp(1.6rem, 3vw, 2.6rem);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+/* Todos los pasos ocupan la misma celda: la altura no cambia al pasar de uno a otro */
+.como__paneles { display: grid; }
+.como__panel { grid-area: 1 / 1; }
+.como__panel[hidden] { display: grid; visibility: hidden; }
+.como__panel:not([hidden]) .como__texto > * { animation: entrar-texto .6s cubic-bezier(.2, .8, .2, 1) both; }
+.como__panel:not([hidden]) .como__texto > :nth-child(2) { animation-delay: .08s; }
+.como__panel:not([hidden]) .como__texto > :nth-child(3) { animation-delay: .16s; }
+@keyframes entrar-texto { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+.como__num { display: inline-block; font-size: .85rem; font-weight: 600; color: var(--tinta); background: var(--lima); padding: .25rem .7rem; border-radius: 999px; }
+.como__texto h3 {
+  margin-top: 1rem;
+  font-family: var(--f-display); font-weight: 800;
+  font-size: clamp(1.9rem, 3.2vw, 2.7rem); line-height: 1.04; letter-spacing: -.02em;
+}
+.como__texto p { margin-top: 1rem; font-size: 1.08rem; color: rgba(255, 255, 255, .8); max-width: 48ch; }
+
+.como__ilus { display: flex; justify-content: center; }
+.como__panel:not([hidden]) .como__ilus > * { animation: entrar-ilus .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes entrar-ilus { from { opacity: 0; translate: 30px 0; rotate: 2deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+
+/* Aparición escalonada de los elementos de cada ilustración */
+.como__panel:not([hidden]) [style*="--d"] { animation: aparecer .45s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d); }
+@keyframes aparecer { from { opacity: 0; translate: 0 12px; scale: .94; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* ---------- Ilustración: chat de WhatsApp ---------- */
+.chat {
+  width: min(100%, 360px);
+  border-radius: 24px; overflow: hidden;
+  background: #ECE6DD;
+  color: var(--tinta);
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, .7);
+}
+.chat__cab { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; background: var(--violeta); color: var(--blanco); }
+.chat__cab b { display: block; font-size: .95rem; }
+.chat__cab small { font-size: .75rem; opacity: .8; }
+.chat__avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--blanco); display: grid; place-items: center; flex: none; }
+.chat__avatar img { width: 30px; height: 30px; }
+.chat__cuerpo { position: relative; display: flex; flex-direction: column; gap: .55rem; padding: 1rem; min-height: 270px; }
+.burbuja {
+  max-width: 82%; padding: .6rem .8rem; border-radius: 14px;
+  font-size: .92rem; line-height: 1.35;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .08);
+}
+.burbuja--yo { align-self: flex-end; background: #D9FDD3; border-bottom-right-radius: 4px; }
+.burbuja--te { align-self: flex-start; background: var(--blanco); border-bottom-left-radius: 4px; }
+/* "escribiendo...": aparece y luego se va para dejar paso a la respuesta */
+.como__panel:not([hidden]) .burbuja--escribiendo { animation: escribiendo 1.1s ease both; animation-delay: var(--d); }
+@keyframes escribiendo {
+  0% { opacity: 0; max-height: 0; padding-block: 0; margin-bottom: -.55rem; }
+  15%, 80% { opacity: 1; max-height: 40px; padding-block: .6rem; margin-bottom: 0; }
+  100% { opacity: 0; max-height: 0; padding-block: 0; margin-bottom: -.55rem; }
+}
+.burbuja--escribiendo { display: flex; gap: 4px; overflow: hidden; }
+.burbuja--escribiendo span { width: 7px; height: 7px; border-radius: 50%; background: #9A95A8; animation: puntito 1s infinite; }
+.burbuja--escribiendo span:nth-child(2) { animation-delay: .15s; }
+.burbuja--escribiendo span:nth-child(3) { animation-delay: .3s; }
+@keyframes puntito { 0%, 100% { translate: 0 0; opacity: .5; } 50% { translate: 0 -4px; opacity: 1; } }
+
+.burbuja--link { padding: .35rem; max-width: 88%; }
+.burbuja--link > span, .burbuja--link > u { display: block; padding: .35rem .45rem 0; }
+.burbuja--link > u { color: #0A7C9C; padding-bottom: .35rem; font-size: .85rem; text-decoration: none; }
+.link-prev { border-radius: 10px; overflow: hidden; background: #F3F1F7; }
+.link-prev__img { padding: .9rem .8rem; background: linear-gradient(135deg, #5CE1E6, var(--violeta)); color: var(--blanco); }
+.link-prev__img span { display: block; font-size: .7rem; opacity: .85; }
+.link-prev__img strong { font-family: var(--f-display); font-size: 1.35rem; line-height: 1; }
+.link-prev__txt { padding: .5rem .7rem; }
+.link-prev__txt b { display: block; font-size: .82rem; }
+.link-prev__txt small { font-size: .72rem; color: var(--suave); }
+/* el dedo que toca el link */
+.toque {
+  position: absolute; left: 40%; top: 150px;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(120, 62, 236, .35);
+  pointer-events: none; opacity: 0;
+}
+.como__panel:not([hidden]) .toque { animation: tocar .9s ease-out both; animation-delay: var(--d); }
+@keyframes tocar { 0% { opacity: 0; scale: .3; } 30% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.8; } }
+
+/* ---------- Ilustración: reserva con sello ---------- */
+.reserva {
+  position: relative;
+  width: min(100%, 360px);
+  padding: 1.5rem;
+  border-radius: 24px;
+  background: var(--blanco); color: var(--tinta);
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, .7);
+}
+.reserva__titulo { font-family: var(--f-display); font-weight: 800; font-size: 1.6rem; letter-spacing: -.02em; }
+.reserva dl { margin: 1rem 0 0; }
+.reserva dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px dashed var(--linea); }
+.reserva dt { color: var(--suave); font-size: .92rem; }
+.reserva dd { margin: 0; font-weight: 700; }
+.reserva__boton {
+  display: block; margin-top: 1.3rem; padding: .8rem; border-radius: 999px; text-align: center;
+  background: var(--violeta); color: var(--blanco); font-weight: 700;
+}
+.como__panel:not([hidden]) .reserva__boton { animation: presionar .5s ease both 1.1s; }
+@keyframes presionar { 0%, 100% { scale: 1; } 45% { scale: .94; background: #5E26D0; } }
+.reserva__sello {
+  position: absolute; right: -14px; top: 38%;
+  padding: .5rem 1rem;
+  border: 4px solid var(--turquesa); border-radius: 10px;
+  font-family: var(--f-display); font-weight: 800; font-size: 1.7rem; letter-spacing: .02em;
+  color: var(--turquesa); background: rgba(255, 255, 255, .92);
+  rotate: -12deg; opacity: 0;
+}
+.como__panel:not([hidden]) .reserva__sello { animation: sellar .5s cubic-bezier(.3, 1.6, .5, 1) both 1.55s; }
+@keyframes sellar { 0% { opacity: 0; scale: 2.2; } 100% { opacity: 1; scale: 1; } }
+
+/* ---------- Ilustración: checklist del viaje ---------- */
+.checklist {
+  width: min(100%, 360px);
+  padding: 1.5rem;
+  border-radius: 24px;
+  background: var(--blanco); color: var(--tinta);
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, .7);
+}
+.checklist__cab { font-family: var(--f-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -.02em; }
+.checklist__cab span { display: block; font-family: var(--f-texto); font-weight: 600; font-size: .85rem; color: var(--violeta); letter-spacing: 0; margin-top: .2rem; }
+.checklist ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .55rem; }
+.checklist li {
+  position: relative; padding: .75rem .9rem .75rem 2.9rem;
+  border-radius: 12px; background: var(--papel); font-weight: 600; font-size: .95rem;
+}
+.checklist li::before {
+  content: ""; position: absolute; left: .85rem; top: 50%; translate: 0 -50%;
+  width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  border: 2px solid #C9C4DB; background: var(--blanco);
+}
+.checklist li::after {
+  content: ""; position: absolute; left: .85rem; top: 50%; translate: 0 -50%;
+  width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  background: var(--lima) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23121212' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/78% no-repeat;
+  scale: 0;
+}
+.como__panel:not([hidden]) .checklist li::after { animation: marcar .45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--d) + .35s); }
+@keyframes marcar { to { scale: 1; } }
+.checklist__nota { margin-top: .9rem; text-align: right; color: var(--violeta); font-size: 1.5rem; }
+.como__panel:not([hidden]) .checklist__nota { animation: aparecer .5s ease both 3s; }
+
+/* ---------- Tamaños ---------- */
+@media (max-width: 860px) {
+  .como__panel { grid-template-columns: 1fr; min-height: 0; }
+  .como__ilus { order: 2; }
+}
+@media (max-width: 640px) {
+  .como__ruta { margin-top: 2.2rem; }
+  .como__pista { top: 21px; }
+  .como__punto { width: 44px; height: 44px; font-size: 1.15rem; }
+  .como__avion { width: 30px; height: 30px; margin-left: -15px; top: -14px; }
+  .como__avion svg { width: 18px; height: 18px; }
+  .como__nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .como__paso { padding-bottom: .4rem; }
+  .como__barra { width: 40px; }
+  .como__panel { padding: 1.4rem; border-radius: 22px; }
+  .chat__cuerpo { min-height: 0; }
+  /* ilustración arriba y texto abajo: el espacio sobrante queda al final, no en medio */
+  .como__panel { align-content: start; gap: 1.3rem; }
+  .como__ilus { order: -1; }
+  .como__texto h3 { font-size: 1.6rem; }
+  .como__texto p { font-size: .98rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .como__progreso, .como__avion { transition: none; }
+}

@@ -1,0 +1,254 @@
+/* "¿Cuál es tu próximo destino?": cierre en noche con brillo morado (como "Cómo funciona").
+   Un kiosco de check-in imprime el pase de abordar de tu próximo viaje: abre y cierra
+   la página con el mismo boleto de la portada. */
+.contacto {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(5rem, 9vw, 7.5rem);
+  background:
+    radial-gradient(55% 70% at 78% 30%, rgba(120, 62, 236, .38), transparent 70%),
+    radial-gradient(45% 60% at 0% 100%, rgba(12, 192, 223, .16), transparent 70%),
+    var(--tinta);
+  color: var(--blanco);
+}
+/* línea de vuelo punteada muy tenue que cruza el fondo */
+.contacto::before {
+  content: ""; position: absolute; inset: -10% -5%; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600' preserveAspectRatio='none'%3E%3Cpath d='M-20 520 C 240 380 380 560 620 400 S 980 120 1220 160' fill='none' stroke='white' stroke-opacity='.14' stroke-width='2' stroke-dasharray='2 12' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.contacto__rejilla {
+  display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: clamp(2.5rem, 5vw, 5rem); align-items: center;
+}
+
+/* Texto */
+.contacto__titulo {
+  font-family: var(--f-display); font-weight: 800;
+  font-size: clamp(2.6rem, 5.6vw, 4.6rem); line-height: .98; letter-spacing: -.025em;
+}
+.palabra { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .07em; }
+.palabra > span { display: inline-block; }
+.contacto__intro { margin-top: 1.4rem; max-width: 46ch; font-size: 1.15rem; line-height: 1.55; color: rgba(255, 255, 255, .8); }
+
+/* Redes */
+.contacto__redes { margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid rgba(255, 255, 255, .14); }
+.contacto__redes p { font-weight: 600; color: rgba(255, 255, 255, .88); }
+.contacto__redes ul { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; gap: .8rem; }
+.red {
+  display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .35); color: var(--blanco);
+  transition: transform .4s cubic-bezier(.3, 1.6, .5, 1), background-color .3s, border-color .3s, color .3s;
+}
+.red svg { width: 1.35rem; height: 1.35rem; }
+.red:hover, .red:focus-visible { transform: translateY(-4px) rotate(-8deg); background: var(--lima); border-color: var(--lima); color: var(--tinta); }
+.red:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
+.red[aria-disabled="true"] { cursor: default; }
+
+/* Kiosco de check-in: la ranura de donde sale el pase */
+.contacto__pase { position: relative; padding-top: 18px; }
+.impresora {
+  position: absolute; left: -3%; right: -3%; top: 0; height: 26px; z-index: 2;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #2B2733, #1B1820);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 24px -8px rgba(0, 0, 0, .6);
+}
+.impresora__ranura {
+  position: absolute; left: 4%; right: 4%; top: 50%; height: 4px; margin-top: -2px;
+  border-radius: 2px; background: #050407; box-shadow: 0 1px 0 rgba(255, 255, 255, .06);
+}
+.impresora__luz {
+  position: absolute; right: 1.1rem; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: var(--lima); box-shadow: 0 0 10px var(--lima);
+}
+.contacto--visible:not(.contacto--asentado) .impresora__luz { animation: luz-imprime .3s steps(2) infinite; }
+@keyframes luz-imprime { 50% { opacity: .2; } }
+
+/* El pase sale de la ranura hacia abajo */
+.pf-salida { position: relative; overflow: hidden; padding: 0 3% 40px; margin: 0 -3%; }
+.pf {
+  --rx: 0deg; --ry: 0deg;
+  display: grid; grid-template-columns: minmax(0, 1fr) 190px;
+  color: var(--tinta);
+  transform-origin: 50% 0;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, .45));
+}
+.pf--activo { transition: transform .08s linear; }
+
+.pf__principal {
+  position: relative; overflow: hidden; background: var(--blanco);
+  border-radius: 16px 0 0 16px;
+  -webkit-mask: radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat,
+                radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat,
+                radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+}
+.pf__principal::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 70%) var(--my, 0%), rgba(255, 255, 255, .6), transparent 45%);
+  mix-blend-mode: soft-light; opacity: 0; transition: opacity .3s;
+}
+.pf--activo .pf__principal::after { opacity: 1; }
+.pf__cab {
+  display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .55rem 1.2rem;
+  background: var(--violeta); color: var(--blanco); font-size: .8rem; font-weight: 600;
+}
+.pf__logo { height: 24px; width: auto; }
+.pf__vuelo { margin-left: auto; color: var(--lima); }
+.pf__cuerpo { padding: 1.1rem 1.3rem 1.2rem; }
+.pf__ruta { display: grid; grid-template-columns: auto minmax(28px, 1fr) auto; align-items: center; gap: .8rem; }
+.pf__destino { text-align: right; }
+.pf__et { display: block; font-size: .72rem; color: var(--suave); font-weight: 500; }
+.pf__iata {
+  display: block; margin: .2rem 0;
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(2.2rem, 3.4vw, 2.9rem); line-height: 1; color: var(--violeta);
+}
+.pf__ciudad { display: block; font-size: .85rem; font-weight: 500; min-height: 1.25em; white-space: nowrap; transition: opacity .25s; }
+.pf__trayecto { position: relative; height: 24px; }
+.pf__trayecto::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--linea); }
+.pf__trayecto svg {
+  position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; translate: -50% -50%;
+  background: var(--blanco); padding: 0 3px; box-sizing: content-box; color: var(--tinta);
+}
+.contacto--asentado .pf__trayecto svg { animation: avion-vaiven 2.6s ease-in-out infinite; }
+@keyframes avion-vaiven { 0%, 100% { translate: -70% -50%; } 50% { translate: -30% -50%; } }
+
+/* Destino en letras de pantalla de salidas */
+.pf__flap {
+  display: inline-flex; gap: 3px; margin: .2rem 0;
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1;
+  color: var(--turquesa-texto);
+}
+.pf__flap > span {
+  position: relative; display: inline-block; width: .9em; padding: .14em 0 .06em; text-align: center;
+  background: #F1EEFB; border-radius: 5px;
+}
+.pf__flap > span::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(18, 18, 18, .14); }
+.pf__flap > span.vacia { background: #F7F5FD; color: transparent; }
+.pf__flap > span.gira { animation: gira .1s linear; }
+
+.pf__datos {
+  display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between;
+  gap: .3rem 1rem; margin: 1rem 0 0; padding-top: .8rem; border-top: 1px dashed var(--linea);
+}
+.pf__datos dt { font-size: .7rem; color: var(--suave); }
+.pf__datos dd { margin: 0; font-size: .9rem; font-weight: 700; white-space: nowrap; }
+
+/* Talón lima con el botón de WhatsApp */
+.pf__talon {
+  display: flex; flex-direction: column;
+  background: var(--lima); border-radius: 0 16px 16px 0;
+  border-left: 2px dashed rgba(18, 18, 18, .22);
+  transform-origin: 0 100%;
+  transition: transform .45s cubic-bezier(.3, 1.5, .5, 1);
+  -webkit-mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat,
+                radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat,
+                radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+}
+/* al pasar el mouse el talón "se desprende" un poquito, listo para arrancarlo */
+.pf__talon:hover { transform: rotate(3deg) translateX(4px); }
+.pf__cab--talon { justify-content: center; background: var(--tinta); color: var(--lima); }
+.pf__talon-cuerpo { flex: 1; display: flex; flex-direction: column; gap: .8rem; padding: 1rem .95rem .9rem; }
+.pf__wa {
+  position: relative; display: flex; align-items: center; gap: .65rem;
+  padding: .6rem .8rem .6rem .6rem; border-radius: 14px;
+  background: var(--tinta); color: var(--blanco); text-decoration: none;
+  font-weight: 700; font-size: .92rem; line-height: 1.2;
+  box-shadow: 0 10px 18px -10px rgba(18, 18, 18, .7);
+  transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), background-color .3s;
+}
+.pf__wa::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--tinta);
+  opacity: 0; pointer-events: none;
+}
+.contacto--asentado .pf__wa::after { animation: wa-onda 2.4s ease-out infinite; }
+@keyframes wa-onda { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12, 1.35); } }
+.pf__wa:hover { background: var(--violeta); transform: translateY(-2px); }
+.pf__wa:focus-visible { outline: 3px solid var(--violeta); outline-offset: 3px; }
+.pf__wa-ico { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--lima); color: var(--tinta); }
+.pf__wa-ico svg { width: 1.2rem; height: 1.2rem; }
+.pf__wa:hover .pf__wa-ico { animation: wa-salta .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes wa-salta { 50% { transform: rotate(-14deg) scale(1.1); } }
+.pf__barras { display: block; width: 100%; height: 30px; margin-top: auto; color: var(--tinta); }
+
+/* Lema a mano debajo del pase */
+.contacto__lema {
+  position: relative; width: max-content; margin: .2rem 0 0 auto;
+  font-family: var(--f-mano); font-size: clamp(1.8rem, 3vw, 2.3rem); line-height: 1; color: var(--blanco);
+  rotate: -3deg;
+}
+.contacto__lema svg { position: absolute; left: -4%; bottom: -.45em; width: 108%; height: .5em; overflow: visible; }
+.contacto__lema path { fill: none; stroke: var(--lima); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 340; }
+
+/* ---------- Entrada (contacto.js agrega .contacto--visible) ---------- */
+.js-revelar .contacto:not(.contacto--visible) .palabra > span { transform: translateY(105%); }
+.js-revelar .contacto:not(.contacto--visible) .contacto__intro,
+.js-revelar .contacto:not(.contacto--visible) .contacto__redes,
+.js-revelar .contacto:not(.contacto--visible) .contacto__lema { opacity: 0; translate: 0 16px; }
+.js-revelar .contacto:not(.contacto--visible) .impresora { opacity: 0; translate: 0 -10px; }
+.js-revelar .contacto:not(.contacto--visible) .pf { translate: 0 -105%; }
+.js-revelar .contacto:not(.contacto--visible) .contacto__lema path { stroke-dashoffset: 340; }
+.js-revelar .contacto:not(.contacto--visible) .red { opacity: 0; scale: .4; }
+
+.contacto--visible .palabra > span { transition: transform .8s cubic-bezier(.2, .9, .2, 1) calc(var(--i) * 90ms); }
+.contacto--visible .contacto__intro { transition: opacity .6s .45s, translate .7s cubic-bezier(.2, .9, .2, 1) .45s; }
+.contacto--visible .contacto__redes { transition: opacity .6s .6s, translate .7s cubic-bezier(.2, .9, .2, 1) .6s; }
+.contacto--visible .red { transition: opacity .3s calc(.75s + var(--i) * .1s), scale .5s cubic-bezier(.3, 1.6, .5, 1) calc(.75s + var(--i) * .1s), transform .4s cubic-bezier(.3, 1.6, .5, 1), background-color .3s, border-color .3s, color .3s; }
+.contacto--visible .impresora { transition: opacity .4s .2s, translate .5s cubic-bezier(.2, .9, .2, 1) .2s; }
+/* impresión: avanza a tirones, como un kiosco real */
+.contacto--visible .pf { transition: translate 1.5s steps(9, end) .6s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.contacto--visible .contacto__lema { transition: opacity .5s 2s, translate .6s cubic-bezier(.2, .9, .2, 1) 2s; }
+.contacto--visible .contacto__lema path { transition: stroke-dashoffset .9s cubic-bezier(.6, 0, .3, 1) 2.3s; }
+.contacto--asentado .pf { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.contacto--asentado .pf--activo { transition: transform .08s linear; }
+
+/* ---------- Tamaños ---------- */
+@media (max-width: 1080px) {
+  .pf { grid-template-columns: minmax(0, 1fr) 170px; }
+  .pf__datos { grid-template-columns: repeat(2, auto); }
+}
+@media (max-width: 900px) {
+  /* en una columna: título, texto, el pase con el botón y al final las redes */
+  .contacto__rejilla { grid-template-columns: 1fr; gap: 0; }
+  .contacto__texto { display: contents; }
+  .contacto__titulo { order: 1; }
+  .contacto__intro { order: 2; }
+  .contacto__pase { order: 3; max-width: 620px; margin-top: 2.6rem; }
+  .contacto__redes { order: 4; margin-top: 2.2rem; }
+}
+@media (max-width: 560px) {
+  /* En celular el talón va debajo, separado por la línea punteada */
+  .pf { grid-template-columns: 1fr; }
+  .pf__principal {
+    border-radius: 16px 16px 0 0;
+    -webkit-mask: radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+  }
+  .pf__talon {
+    border-radius: 0 0 16px 16px; border-left: 0; border-top: 2px dashed rgba(18, 18, 18, .22);
+    -webkit-mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+  }
+  .pf__talon:hover { transform: none; }
+  .pf__cab--talon { display: none; }
+  .pf__talon-cuerpo { flex-direction: row; align-items: center; }
+  .pf__wa { flex: 1; }
+  .pf__barras { width: 70px; height: 40px; margin: 0; }
+  .pf__cuerpo { padding: .9rem 1rem 1rem; }
+  .pf__vuelo { display: none; }
+  .pf__ruta { gap: .5rem; }
+  .pf__iata { font-size: 1.8rem; }
+  .pf__flap { font-size: 1.2rem; gap: 2px; }
+  .pf__ciudad { font-size: .75rem; }
+  .contacto__lema { margin-right: .5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contacto--asentado .pf__trayecto svg, .contacto--asentado .pf__wa::after, .impresora__luz { animation: none !important; }
+}

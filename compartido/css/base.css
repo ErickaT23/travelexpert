@@ -1,0 +1,95 @@
+/* Travel Expert — tokens y base compartida */
+:root {
+  /* Paleta de marca (Canva: Travel Expert) */
+  --violeta: #783EEC;        /* Purple, el ícono del logo */
+  --violeta-claro: #8C52FF;  /* Light Purple */
+  --turquesa: #0CC0DF;       /* Cyan, el nombre del logo: solo en tamaños grandes */
+  --turquesa-texto: #087C90; /* Cyan oscurecido para texto chico legible */
+  --turquesa-claro: #DDF6FA; /* fondo suave basado en Light Cyan */
+  --lima: #E6FF6E;           /* Lima */
+  --lavanda: #EEE8FE;        /* Lavender */
+  --tinta: #121212;          /* Midnight */
+  --papel: #F2F2F2;          /* Soft Gray */
+  --blanco: #FFFFFF;         /* Cloud White */
+  --linea: #DEDAE8;
+  --suave: #57545F;          /* texto secundario */
+  --alerta: #B3261E;
+
+  --f-display: "League Spartan", "Poppins", system-ui, sans-serif;
+  --f-texto: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mano: "Caveat", "Comic Relief", "Segoe Print", cursive;
+
+  --r-chico: 6px;
+  --r-ticket: 18px;
+  --ancho: 1160px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--f-texto);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--tinta);
+  background: var(--papel);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--violeta); }
+h1, h2, h3 { line-height: 1.08; margin: 0; }
+p { margin: 0; }
+
+:focus-visible {
+  outline: 3px solid var(--turquesa);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.envoltura { width: min(100% - 2.5rem, var(--ancho)); margin-inline: auto; }
+
+/* Botones */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  font: 600 1rem/1 var(--f-texto);
+  padding: .95rem 1.4rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.boton--principal { background: var(--violeta); color: var(--blanco); }
+.boton--principal:hover { background: #5E26D0; }
+.boton--borde { border-color: var(--tinta); color: var(--tinta); background: transparent; }
+.boton--borde:hover { background: var(--tinta); color: var(--blanco); }
+.boton--lima { background: var(--lima); color: var(--tinta); }
+.boton--lima:hover { background: #D6F24A; }
+.boton svg { width: 1.15em; height: 1.15em; flex: none; }
+
+/* Nota a mano: la "voz" de la agente sin mostrar su cara */
+.nota-mano {
+  font-family: var(--f-mano);
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: var(--violeta);
+}
+.resaltado {
+  background: linear-gradient(transparent 12%, var(--lima) 12%, var(--lima) 88%, transparent 88%);
+  padding: 0 .25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Marca */
+.marca { display: inline-flex; align-items: center; text-decoration: none; }
+.marca img { height: 44px; width: auto; }
+
+.solo-lectores {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

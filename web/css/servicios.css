@@ -1,0 +1,269 @@
+/* Servicios: cuadrícula de tarjetas con foto */
+.srv-seccion { padding-top: clamp(3.5rem, 6vw, 5rem); }
+.srv-cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; }
+.srv-cab p { max-width: 54ch; color: var(--suave); font-size: 1.08rem; }
+
+.srv-rejilla {
+  margin-top: 2.4rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "bol bol paq"
+    "ase gru paq";
+  gap: 1.25rem;
+}
+.srv--boletos  { grid-area: bol; }
+.srv--paquetes { grid-area: paq; }
+.srv--asesoria { grid-area: ase; }
+.srv--grupos   { grid-area: gru; }
+
+/* Tarjeta */
+.srv {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--blanco);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(18, 18, 18, .05), 0 18px 40px -30px rgba(18, 18, 18, .45);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s;
+}
+.srv:hover { transform: translateY(-6px); box-shadow: 0 1px 0 rgba(18, 18, 18, .05), 0 30px 50px -30px rgba(120, 62, 236, .55); }
+
+.srv__foto {
+  position: relative; overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, #5CE1E6 0%, #783EEC 100%);
+}
+.srv__foto img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+}
+.srv:hover .srv__foto img { transform: scale(1.06); }
+.srv__foto::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgba(18, 18, 18, .28) 0%, rgba(18, 18, 18, 0) 40%);
+}
+
+/* Precio como calcomanía sobre la foto */
+.srv__sticker {
+  position: absolute; z-index: 1; right: 1rem; top: 1rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  width: 108px; height: 108px; padding: .6rem;
+  border-radius: 50%;
+  background: var(--lima); color: var(--tinta);
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5);
+  transform: rotate(-8deg);
+  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+.srv:hover .srv__sticker { transform: rotate(4deg) scale(1.08); }
+.srv__sticker strong { font-family: var(--f-display); font-weight: 800; font-size: 1.75rem; line-height: .95; letter-spacing: -.02em; }
+.srv__sticker--texto strong { font-size: 1.2rem; line-height: 1.02; }
+.srv__sticker--precio strong { font-size: 1.9rem; white-space: nowrap; }
+.srv__subtitulo { color: var(--blanco) !important; font-weight: 600; margin-top: 1rem !important; }
+.srv__lema { font-family: var(--f-mano); font-size: 1.55rem; line-height: 1.1; color: var(--violeta) !important; margin-top: .8rem !important; transform: rotate(-1.5deg); transform-origin: left; }
+.srv__sticker span { font-size: .7rem; font-weight: 600; line-height: 1.15; margin-top: .25rem; }
+
+.srv__texto { flex: 1; display: flex; flex-direction: column; padding: 1.4rem 1.5rem 1.5rem; }
+.srv__texto h3 { font-family: var(--f-display); font-weight: 700; font-size: 1.5rem; line-height: 1.05; letter-spacing: -.015em; }
+.srv__texto p { margin-top: .6rem; color: var(--suave); }
+.srv__texto .lista-check { margin-top: .9rem; }
+
+.srv__cta {
+  align-self: flex-start; margin-top: auto;
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .7rem 1.1rem; margin-top: 1.3rem;
+  border-radius: 999px;
+  background: var(--lavanda); color: var(--violeta);
+  font-weight: 700; font-size: .95rem; text-decoration: none;
+  transition: background-color .2s, color .2s, transform .2s;
+}
+.srv__texto > p:last-of-type + .srv__cta, .srv__texto > .lista-check + .srv__cta { margin-top: auto; }
+.srv__texto > *:nth-last-child(2) { margin-bottom: 1.3rem; }
+.srv__cta svg { width: 1.1em; height: 1.1em; }
+.srv__cta:hover { background: var(--violeta); color: var(--blanco); }
+
+/* Boletos: la tarjeta destacada, horizontal y en morado */
+.srv--boletos { flex-direction: row; background: var(--violeta); color: var(--blanco); }
+.srv--boletos .srv__foto { flex: 0 0 46%; aspect-ratio: auto; min-height: 100%; }
+.srv--boletos .srv__foto img { object-position: 42% center; }
+.srv--boletos .srv__texto { padding: 1.9rem 2rem 2rem; }
+.srv--boletos h3 { font-size: 2rem; }
+.srv--boletos .srv__texto p { color: rgba(255, 255, 255, .88); }
+.srv--boletos .lista-check li { color: var(--blanco); }
+.srv--boletos .srv__sticker { width: 128px; height: 128px; top: auto; bottom: 1.2rem; }
+.srv--boletos .srv__sticker strong { font-size: 2rem; }
+.srv--boletos .srv__cta { background: var(--lima); color: var(--tinta); }
+.srv--boletos .srv__cta:hover { background: var(--blanco); color: var(--violeta); }
+
+/* Paquetes: tarjeta alta, la foto crece */
+.srv--paquetes .srv__foto { aspect-ratio: auto; flex: 1 1 auto; min-height: 300px; }
+.srv--paquetes .srv__texto { flex: 0 0 auto; }
+
+/* Aparecer al bajar (solo si hay JavaScript y movimiento permitido) */
+.js-revelar [data-revelar] {
+  opacity: 0; transform: translateY(34px);
+  transition: opacity .7s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1), box-shadow .35s;
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+.js-revelar [data-revelar].visible { opacity: 1; transform: none; }
+.js-revelar .srv.visible:hover { transform: translateY(-6px); transition-delay: 0s; }
+
+@media (max-width: 1000px) {
+  .srv-rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "bol bol"
+      "paq ase"
+      "gru gru";
+  }
+  .srv--paquetes .srv__foto { aspect-ratio: 4 / 3; min-height: 0; flex: none; }
+  .srv--grupos { flex-direction: row; }
+  .srv--grupos .srv__foto { flex: 0 0 46%; aspect-ratio: auto; }
+}
+/* Celular: acordeón. Cada servicio es una fila con foto pequeña; al tocarla se abre completa */
+@media (max-width: 680px) {
+  .srv-rejilla { display: flex; flex-direction: column; gap: .7rem; margin-top: 1.8rem; }
+  .srv {
+    display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; column-gap: .9rem;
+    padding: .55rem; border-radius: 20px;
+    transition: box-shadow .35s;
+  }
+  .srv, .srv:hover, .js-revelar .srv.visible, .js-revelar .srv.visible:hover { transform: none !important; }
+  .srv::after { display: none; }
+  .srv__foto, .srv--boletos .srv__foto, .srv--grupos .srv__foto, .srv--paquetes .srv__foto {
+    flex: none; width: 76px; height: 76px; min-height: 0; aspect-ratio: 1; border-radius: 14px;
+  }
+  .srv__foto::after { display: none; }
+  .srv__sticker { display: none; }
+  .srv__texto, .srv--boletos .srv__texto, .srv--paquetes .srv__texto { padding: 0 2.6rem 0 0; flex: none; }
+  .srv__texto h3, .srv--boletos h3 { font-size: 1.15rem; line-height: 1.15; }
+  .srv__texto > :not(h3) { display: none; }
+
+  /* abierta */
+  .srv--abierta { grid-template-columns: 1fr; padding: 0; box-shadow: 0 1px 0 rgba(18, 18, 18, .05), 0 24px 44px -28px rgba(120, 62, 236, .55); }
+  .srv--abierta .srv__foto { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0; }
+  .srv--abierta .srv__foto::after { display: block; }
+  .srv--abierta .srv__sticker { display: flex; width: 84px; height: 84px; top: auto; bottom: .8rem; right: .8rem; }
+  .srv--abierta .srv__sticker strong { font-size: .95rem; }
+  .srv--abierta.srv--boletos .srv__sticker strong { font-size: 1.25rem; }
+  .srv--abierta.srv--boletos .srv__sticker span { font-size: .55rem; }
+  .srv--abierta .srv__texto { padding: 1.15rem 1.2rem 1.3rem; }
+  .srv--abierta .srv__texto h3 { font-size: 1.45rem; padding-right: 0; }
+  .srv--abierta .srv__texto > :not(h3) { display: revert; animation: srv-abre .45s cubic-bezier(.2, .8, .2, 1) both; }
+  .srv--abierta .srv__texto > .srv__cta { display: inline-flex; align-self: flex-start; margin-top: 1.1rem; }
+  .srv--abierta .srv__texto p, .srv--abierta .lista-check li { font-size: .95rem; line-height: 1.5; }
+  .srv--abierta .srv__foto { animation: srv-foto .45s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes srv-abre { from { opacity: 0; translate: 0 8px; } }
+  @keyframes srv-foto { from { opacity: .4; } }
+
+  /* botón que abre y cierra: cubre la fila cerrada; en la abierta es un círculo sobre la foto */
+  .srv__abrir {
+    position: absolute; inset: 0; z-index: 3;
+    border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: inherit;
+  }
+  .srv__abrir::after {
+    content: ""; position: absolute; right: 1rem; top: 50%; width: 10px; height: 10px; margin-top: -7px;
+    border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+    color: var(--violeta); rotate: 45deg; transition: rotate .3s;
+  }
+  .srv--boletos .srv__abrir::after { color: var(--lima); }
+  .srv__abrir:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; }
+  .srv--abierta .srv__abrir {
+    inset: .7rem .7rem auto auto; width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255, 255, 255, .92); box-shadow: 0 6px 14px -6px rgba(18, 18, 18, .5);
+  }
+  .srv--abierta .srv__abrir::after { right: 14px; margin-top: -3px; color: var(--tinta); rotate: -135deg; }
+}
+.srv__abrir { display: none; }
+@media (max-width: 680px) { .srv__abrir { display: block; } }
+
+/* ===================== Pulido dinámico ===================== */
+.srv-seccion { position: relative; }
+
+/* Ruta de vuelo decorativa: el avión recorre la línea punteada */
+.srv-ruta {
+  position: absolute; z-index: 0; pointer-events: none;
+  right: max(1.25rem, calc((100vw - var(--ancho)) / 2));
+  top: clamp(3.5rem, 6vw, 5rem);
+  width: 420px; height: 170px;
+}
+.srv-ruta svg { position: absolute; inset: 0; overflow: visible; }
+.srv-ruta__linea {
+  fill: none; stroke: var(--violeta); stroke-width: 2.5; stroke-linecap: round;
+  stroke-dasharray: 2 11; opacity: .55;
+  animation: marchar 1.6s linear infinite;
+}
+@keyframes marchar { to { stroke-dashoffset: -26; } }
+.srv-ruta__avion {
+  position: absolute; left: 0; top: 0; width: 30px; height: 30px;
+  color: var(--violeta);
+  offset-path: path("M12 150 C 110 150, 150 40, 250 60 S 370 120, 408 18");
+  offset-rotate: auto;
+  animation: volar 7s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+.srv-ruta__avion svg { width: 30px; height: 30px; filter: drop-shadow(0 4px 6px rgba(120, 62, 236, .35)); }
+@keyframes volar {
+  0%   { offset-distance: 0%; opacity: 0; }
+  8%   { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+.srv-ruta__punto { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--lima); border: 3px solid var(--violeta); }
+.srv-ruta__punto--a { left: 5px; top: 143px; }
+.srv-ruta__punto--b { left: 401px; top: 11px; animation: latir 1.8s ease-in-out infinite; }
+@keyframes latir { 0%, 100% { box-shadow: 0 0 0 0 rgba(120, 62, 236, .45); } 50% { box-shadow: 0 0 0 10px rgba(120, 62, 236, 0); } }
+.srv-cab, .srv-rejilla { position: relative; z-index: 1; }
+.srv-cab p { max-width: 54ch; }
+@media (min-width: 1001px) { .srv-cab { padding-right: 440px; } .srv-cab p { max-width: none; } }
+@media (max-width: 1000px) { .srv-ruta { display: none; } }
+
+/* Tarjeta con inclinación 3D y brillo que sigue al mouse */
+.srv { --rx: 0deg; --ry: 0deg; --ty: 0px; }
+.js-revelar .srv.visible, .srv {
+  transform: perspective(1000px) translateY(var(--ty)) rotateX(var(--rx)) rotateY(var(--ry));
+}
+.srv:hover { --ty: -6px; transform: perspective(1000px) translateY(var(--ty)) rotateX(var(--rx)) rotateY(var(--ry)); }
+.js-revelar .srv.visible:hover { transform: perspective(1000px) translateY(var(--ty)) rotateX(var(--rx)) rotateY(var(--ry)); }
+.srv--inclinada { transition: transform .1s linear, box-shadow .35s !important; }
+.srv::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .35), transparent 42%);
+  mix-blend-mode: soft-light; opacity: 0; transition: opacity .3s;
+}
+.srv:hover::after { opacity: 1; }
+
+/* Zoom suave de la foto al pasar el mouse (la foto se ve completa desde el inicio) */
+.srv:hover .srv__foto img { transform: none; scale: 1.06; }
+.srv__foto img { transition: scale .8s cubic-bezier(.2, .8, .2, 1); }
+
+/* Calcomanía: aparece con rebote y luego flota suave */
+.srv__sticker { animation: flotar 3.4s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -.8s); }
+@keyframes flotar { from { translate: 0 0; } to { translate: 0 -7px; } }
+.js-revelar .srv .srv__sticker { scale: 0; }
+.js-revelar .srv.visible .srv__sticker { scale: 1; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), scale .7s cubic-bezier(.3, 1.6, .5, 1) calc(var(--i) * 110ms + .75s); }
+
+/* Lista de lo que incluye: entra punto por punto */
+.js-revelar .srv .lista-check li { opacity: 0; translate: -14px 0; transition: opacity .5s, translate .5s cubic-bezier(.2, .8, .2, 1); }
+.js-revelar .srv.visible .lista-check li { opacity: 1; translate: 0 0; }
+.js-revelar .srv.visible .lista-check li:nth-child(1) { transition-delay: .7s; }
+.js-revelar .srv.visible .lista-check li:nth-child(2) { transition-delay: .82s; }
+.js-revelar .srv.visible .lista-check li:nth-child(3) { transition-delay: .94s; }
+.js-revelar .srv.visible .lista-check li:nth-child(4) { transition-delay: 1.06s; }
+
+/* Botón: se llena de color de izquierda a derecha y el ícono se sacude */
+.srv__cta { position: relative; overflow: hidden; isolation: isolate; }
+.srv__cta::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--violeta); transform: scaleX(0); transform-origin: left;
+  transition: transform .4s cubic-bezier(.7, 0, .2, 1);
+}
+.srv__cta:hover { background: var(--lavanda); }
+.srv__cta:hover::before { transform: scaleX(1); }
+.srv--boletos .srv__cta::before { background: var(--blanco); }
+.srv--boletos .srv__cta:hover { background: var(--lima); }
+.srv__cta:hover svg { animation: sacudir .5s ease-in-out; }
+@keyframes sacudir { 0%, 100% { rotate: 0deg; } 25% { rotate: -16deg; } 50% { rotate: 12deg; } 75% { rotate: -6deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .srv-ruta__avion, .srv-ruta__linea, .srv-ruta__punto--b, .srv__sticker { animation: none !important; }
+}

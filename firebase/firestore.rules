@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Reglas de Firestore para Travel Expert.
+// Cópialas en Firebase > Firestore Database > Reglas y dale "Publicar".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Administrador: su UID tiene que existir como documento en la colección "admins".
+    function esAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Cada administrador puede comprobar que lo es; nadie puede agregarse solo.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Todo lo interno: solo administradores.
+    match /cotizaciones/{id} { allow read, write: if esAdmin(); }
+    match /registros/{id}    { allow read, write: if esAdmin(); }
+    match /ajustes/{id}      { allow read, write: if esAdmin(); }
+
+    // Lo que abre tu cliente con su link. No trae costos, ganancia, pagos ni datos de proveedores.
+    match /publicas/{slug} {
+      // Se puede abrir conociendo el link exacto, pero nadie puede listar todas.
+      allow get: if esAdmin() || resource.data.estado in ['enviada', 'aceptada'];
+      allow list, create, delete: if esAdmin();
+      allow update: if esAdmin() || aceptacionValida();
+
+      // El cliente solo puede pasar una cotización Enviada y vigente a Aceptada,
+      // con su nombre, la fecha del servidor y la opción elegida. Nada más.
+      function aceptacionValida() {
+        let a = request.resource.data.aceptacion;
+        return resource.data.estado == 'enviada'
+          && request.resource.data.estado == 'aceptada'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'aceptacion'])
+          && (resource.data.vence == null || request.time < resource.data.vence)
+          && a.keys().hasOnly(['nombre', 'fecha', 'opcion', 'terminos'])
+          && a.nombre is string && a.nombre.size() >= 3 && a.nombre.size() <= 120
+          && a.terminos == true
+          && a.fecha == request.time
+          && (a.opcion == null || (a.opcion is string && a.opcion.size() <= 10));
+      }
+    }
+  }
+}

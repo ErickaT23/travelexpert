@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel Expert | Viajes personalizados desde Guatemala</title>
+  <meta name="description" content="Agencia de viajes 100% remota en Guatemala. Paquetes personalizados, boletos con check-in incluido, asesoría transparente y viajes en grupo con tour leader.">
+  <meta property="og:title" content="Travel Expert | Viajes personalizados desde Guatemala">
+  <meta property="og:description" content="Planeamos, tú disfrutas. Agencia de viajes 100% remota en Guatemala.">
+  <link rel="icon" href="/compartido/img/icono.png">
+  <link rel="apple-touch-icon" href="/compartido/img/icono.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=Caveat:wght@600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/compartido/css/base.css">
+  <link rel="stylesheet" href="/web/css/site.css">
+  <link rel="stylesheet" href="/web/css/portada.css">
+  <link rel="stylesheet" href="/web/css/servicios.css">
+  <link rel="stylesheet" href="/web/css/como.css">
+  <link rel="stylesheet" href="/web/css/cotizacion-home.css">
+  <link rel="stylesheet" href="/web/css/experiencia.css">
+  <link rel="stylesheet" href="/web/css/cifras.css">
+  <link rel="stylesheet" href="/web/css/contacto.css">
+</head>
+<body>
+
+<!-- Cabecera fija: transparente sobre la foto, se vuelve blanca al bajar -->
+<header class="cabecera" data-cabecera>
+  <div class="envoltura cabecera__fila">
+    <a class="marca" href="/" aria-label="Travel Expert, inicio">
+      <img class="marca__clara" src="/compartido/img/logo-blanco.png" alt="" width="461" height="201">
+      <img class="marca__color" src="/compartido/img/logo.png" alt="" width="461" height="201">
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <div class="menu__links" id="menu-links">
+        <a href="#servicios">Servicios</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+      <a class="boton boton--principal boton--menu" data-wa="Hola, quiero cotizar un viaje" href="#contacto">Cotizar</a>
+      <button class="menu__boton" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-links" data-menu-boton><span></span><span></span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- Portada con foto de fondo. Para cambiar la foto, reemplaza web/img/portada.jpg y portada-movil.jpg -->
+<div class="portada-fondo">
+  <div class="portada-capa" aria-hidden="true"><div class="portada-foto" data-parallax></div></div>
+
+  <section class="portada">
+    <div class="envoltura portada__rejilla">
+      <div class="portada__texto">
+        <h1>Planeamos, tú disfrutas.</h1>
+        <p class="portada__bajada">Armamos tu viaje, te acompañamos antes y durante, y hasta hacemos tu check-in de ida y de regreso.</p>
+        <ul class="portada__servicios" aria-label="Servicios">
+          <li style="--i:0"><a href="#servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>Boletos</a></li>
+          <li style="--i:1"><a href="#servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 8h14v11H5zM9 8V5h6v3M9 12v3M15 12v3"/></svg>Paquetes personalizados</a></li>
+          <li style="--i:2"><a href="#servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>Asesorías</a></li>
+          <li style="--i:3"><a href="#servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 14.3c2.6-.4 4.8 1.2 5.5 4.2"/></g></svg>Viajes grupales</a></li>
+        </ul>
+        <div class="portada__acciones">
+          <a class="boton boton--principal" data-wa="Hola, quiero cotizar un viaje" href="#contacto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>
+            Cotizar por WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- Pase de abordar: el destino cambia como en las pantallas del aeropuerto -->
+      <div class="pase-envoltura">
+        <article class="pase" data-pase aria-label="Pase de abordar de ejemplo: de Guatemala a donde quieras ir. Tarifa de emisión de 30 dólares por pasajero, todo incluido.">
+          <div class="pase__principal">
+            <header class="pase__cab">
+              <img class="pase__logo" src="/compartido/img/logo-blanco.png" alt="">
+              <span class="pase__tipo">Pase de abordar</span>
+              <span class="pase__vuelo">Vuelo TE 030</span>
+            </header>
+            <div class="pase__cuerpo">
+              <div class="pase__ruta">
+                <div class="pase__punto">
+                  <span class="pase__et">Desde</span>
+                  <strong class="pase__iata"><span class="flap"><span>G</span><span>U</span><span>A</span></span></strong>
+                  <span class="pase__ciudad">Guatemala</span>
+                </div>
+                <div class="pase__trayecto" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div>
+                <div class="pase__punto pase__punto--destino">
+                  <span class="pase__et">Hacia</span>
+                  <strong class="pase__iata pase__iata--destino"><span class="flap" data-flap><span>?</span><span>?</span><span>?</span></span></strong>
+                  <span class="pase__ciudad" data-flap-ciudad>A donde quieras ir</span>
+                </div>
+              </div>
+              <dl class="pase__datos">
+                <div><dt>Pasajero</dt><dd>Tú</dd></div>
+                <div><dt>Check-in</dt><dd>Ida y regreso</dd></div>
+                <div><dt>Asesoría</dt><dd>Antes y durante</dd></div>
+                <div><dt>Asiento</dt><dd>Ventana</dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="pase__talon">
+            <header class="pase__cab pase__cab--talon"><span>Emisión</span></header>
+            <div class="pase__talon-cuerpo">
+              <strong class="pase__precio"><small>USD</small>30</strong>
+              <span class="pase__mini">por pasajero, todo incluido</span>
+              <svg class="pase__barras" data-barras viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </article>
+        <p class="nota-mano pase__nota">el check-in<br>lo hacemos nosotros ✓</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main>
+<!-- Cifras: la experiencia detrás de la marca, justo después de la portada.
+     Para cambiar los números, edita data-cuenta y el texto de cada <dd>. -->
+<section class="cifras" aria-labelledby="cifras-titulo">
+  <div class="envoltura cifras__fila">
+    <h2 class="cifras__titulo" id="cifras-titulo" data-revelar>La experiencia detrás de nuestra marca</h2>
+    <dl class="cifras__datos">
+          <div class="cifra" style="--i:0" data-revelar><svg class="cifra__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><dt>Continentes explorados</dt><dd data-cuenta="3">3</dd></div>
+          <div class="cifra" style="--i:1" data-revelar><svg class="cifra__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><dt>Países visitados</dt><dd data-cuenta="22">22</dd></div>
+          <div class="cifra" style="--i:2" data-revelar><svg class="cifra__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><dt>Ciudades recorridas</dt><dd data-cuenta="45" data-sufijo="+">45+</dd></div>
+          <div class="cifra" style="--i:3" data-revelar><svg class="cifra__ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7.5" width="16" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M4 12.5h16"/></svg><dt>Años de experiencia profesional en turismo</dt><dd data-cuenta="8" data-sufijo="+">8+</dd></div>
+        </dl>
+  </div>
+</section>
+
+  <!-- Servicios: cuadrícula de tarjetas con foto. Las fotos están en web/img/servicios/ -->
+  <section class="seccion srv-seccion" id="servicios">
+    <div class="envoltura">
+      <div class="srv-ruta" aria-hidden="true">
+        <svg viewBox="0 0 420 170" width="420" height="170"><path class="srv-ruta__linea" d="M12 150 C 110 150, 150 40, 250 60 S 370 120, 408 18"/></svg>
+        <span class="srv-ruta__avion"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></span>
+        <span class="srv-ruta__punto srv-ruta__punto--a"></span>
+        <span class="srv-ruta__punto srv-ruta__punto--b"></span>
+      </div>
+      <div class="srv-cab" data-revelar>
+        <h2 class="titulo-seccion">Cuatro formas de viajar con nosotros</h2>
+        <p>Cada viajero es diferente. Elige cómo quieres vivir tu próxima aventura y nosotros te ayudamos a hacerla realidad. Recibe atención personalizada por WhatsApp y consulta tu cotización en línea, de forma fácil y cómoda.</p>
+      </div>
+      <div class="srv-rejilla">
+        <article class="srv srv--boletos" style="--i:0" data-revelar>
+          <div class="srv__foto">
+            <img src="/web/img/servicios/boletos.jpg" alt="Viajera feliz en el aeropuerto con su pasaporte y pase de abordar" loading="lazy" width="1200" height="900">
+            <p class="srv__sticker srv__sticker--precio"><strong>USD 30</strong><span>por pasajero<br>tarifa de emisión</span></p>
+          </div>
+          <div class="srv__texto">
+            <h3>Boletos con acompañamiento</h3>
+            <p>Mucho más que un boleto de avión. Te acompañamos desde la compra hasta los preparativos de tu viaje, para que vueles con tranquilidad.</p>
+            <p class="srv__subtitulo">Nuestra tarifa de emisión incluye:</p>
+            <ul class="lista-check">
+              <li>Asesoría e información para tu viaje.</li>
+              <li>Check-in de ida y regreso.</li>
+              <li>Gestión de la declaración jurada de salida de Guatemala.</li>
+              <li>Orientación sobre los formularios de ingreso a tu destino, cuando corresponda.</li>
+            </ul>
+            <a class="srv__cta" data-wa="Hola, quiero cotizar un boleto" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>Cotizar mi boleto</a>
+          </div>
+        </article>
+        <article class="srv srv--paquetes" style="--i:1" data-revelar>
+          <div class="srv__foto">
+            <img src="/web/img/servicios/paquetes.jpg" alt="Pareja caminando feliz por una playa del Caribe" loading="lazy" width="1200" height="900">
+            <p class="srv__sticker srv__sticker--texto"><strong>Diseñado a tu medida</strong></p>
+          </div>
+          <div class="srv__texto">
+            <h3>Paquetes personalizados</h3>
+            <p>Tu viaje, tal como lo imaginas. Diseñamos y organizamos cada detalle según tus fechas, presupuesto y estilo de viajar: vuelos, hospedaje, traslados, tours y experiencias. Recibe tu propuesta personalizada en línea y nosotros nos encargamos del resto.</p>
+            <a class="srv__cta" data-wa="Hola, quiero diseñar mi viaje a la medida" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>Diseñar mi viaje</a>
+          </div>
+        </article>
+        <article class="srv srv--asesoria" style="--i:2" data-revelar>
+          <div class="srv__foto">
+            <img src="/web/img/servicios/asesoria.jpg" alt="Mesa con laptop, pasaportes y mapa planeando un viaje" loading="lazy" width="1200" height="900">
+            <p class="srv__sticker srv__sticker--texto"><strong>Viaja a tu manera</strong></p>
+          </div>
+          <div class="srv__texto">
+            <h3>Asesoría personalizada</h3>
+            <p>¿Disfrutas ser parte de la planificación de tus viajes? Diseñamos contigo la ruta, optimizamos la logística y comparamos proveedores y servicios, para que tomes tus propias decisiones y gestiones tus reservas con el respaldo de un experto.</p>
+            <p class="srv__lema">Nuestra experiencia, tus decisiones.</p>
+            <a class="srv__cta" data-wa="Hola, quiero planificar mi viaje con asesoría personalizada" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>Planificar mi viaje</a>
+          </div>
+        </article>
+        <article class="srv srv--grupos" style="--i:3" data-revelar>
+          <div class="srv__foto">
+            <img src="/web/img/servicios/grupos.jpg" alt="Grupo de viajeros con su tour leader en una calle colonial de Cartagena" loading="lazy" width="1200" height="900">
+            <p class="srv__sticker srv__sticker--texto"><strong>Próximas aventuras</strong></p>
+          </div>
+          <div class="srv__texto">
+            <h3>Viajes en grupo</h3>
+            <p>Descubre nuevos destinos, comparte experiencias y viaja con la tranquilidad de contar con un tour leader que te acompaña de principio a fin. Nosotros nos encargamos de la organización y la logística; tú solo disfruta del viaje.</p>
+            <a class="srv__cta" data-wa="Hola, quiero información de las próximas salidas en grupo" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>Ver próximas salidas</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo funciona: los pasos avanzan solos o al tocarlos. Es una secuencia real, por eso va numerada -->
+  <section class="como" id="como-funciona" data-como>
+    <div class="envoltura">
+      <div class="como__cab" data-revelar>
+        <h2 class="titulo-seccion">Tu próximo viaje, en 4 simples pasos</h2>
+        <div class="como__intro">
+          <p>Desde la primera consulta hasta tu regreso, te acompañamos en cada etapa. Descubre lo fácil que es viajar con nosotros.</p>
+          <p class="como__pista-texto">Selecciona cada paso para conocer más.</p>
+        </div>
+      </div>
+
+      <div class="como__ruta" role="tablist" aria-label="Pasos para viajar con Travel Expert">
+        <div class="como__pista" aria-hidden="true">
+          <span class="como__progreso"></span>
+          <span class="como__avion"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></span>
+        </div>
+        <button class="como__paso" role="tab" id="como-tab-1" aria-controls="como-panel-1" aria-selected="true" tabindex="0" data-paso="0">
+          <span class="como__punto">1</span>
+          <span class="como__nombre">Cuéntanos tu aventura</span>
+          <span class="como__barra" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="como__paso" role="tab" id="como-tab-2" aria-controls="como-panel-2" aria-selected="false" tabindex="-1" data-paso="1">
+          <span class="como__punto">2</span>
+          <span class="como__nombre">Tu viaje en un enlace</span>
+          <span class="como__barra" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="como__paso" role="tab" id="como-tab-3" aria-controls="como-panel-3" aria-selected="false" tabindex="-1" data-paso="2">
+          <span class="como__punto">3</span>
+          <span class="como__nombre">Confirma tu viaje</span>
+          <span class="como__barra" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="como__paso" role="tab" id="como-tab-4" aria-controls="como-panel-4" aria-selected="false" tabindex="-1" data-paso="3">
+          <span class="como__punto">4</span>
+          <span class="como__nombre">Viaja con tranquilidad</span>
+          <span class="como__barra" aria-hidden="true"><i></i></span>
+        </button>
+      </div>
+
+      <div class="como__paneles">
+      <div class="como__panel" role="tabpanel" id="como-panel-1" aria-labelledby="como-tab-1">
+        <div class="como__texto">
+          <span class="como__num">Paso 1 de 4</span>
+          <h3>Cuéntanos tu próxima aventura</h3>
+          <p>Escríbenos por WhatsApp o Instagram. No importa si ya tienes un destino en mente, fechas definidas o simplemente ganas de viajar. Te haremos unas preguntas sencillas para conocer tus ideas, preferencias y lo que esperas de tu viaje.</p>
+        </div>
+        <div class="como__ilus" aria-hidden="true">
+          <div class="chat"><div class="chat__cab"><span class="chat__avatar"><img src="/compartido/img/icono.png" alt=""></span><div><b>Travel Expert</b><small>en línea</small></div></div>
+            <div class="chat__cuerpo">
+              <p class="burbuja burbuja--yo" style="--d:.3s">¡Hola! Queremos ir a Cancún en marzo 🏖️</p>
+              <p class="burbuja burbuja--te burbuja--escribiendo" style="--d:1.1s"><span></span><span></span><span></span></p>
+              <p class="burbuja burbuja--te" style="--d:2.2s">¡Qué buen plan! ¿Cuántas personas viajan y en qué fechas?</p>
+              <p class="burbuja burbuja--yo" style="--d:3.3s">Somos 4, del 22 al 27 ✈️</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="como__panel" role="tabpanel" id="como-panel-2" aria-labelledby="como-tab-2" hidden>
+        <div class="como__texto">
+          <span class="como__num">Paso 2 de 4</span>
+          <h3>Tu viaje, en un solo enlace</h3>
+          <p>Recibe tu cotización personalizada con todos los detalles: vuelos, hospedaje, itinerario y precios desglosados. Consulta tu propuesta desde cualquier dispositivo, compártela con tus compañeros de viaje y accede a su versión más reciente, sin necesidad de descargar archivos.</p>
+        </div>
+        <div class="como__ilus" aria-hidden="true">
+          <div class="chat"><div class="chat__cab"><span class="chat__avatar"><img src="/compartido/img/icono.png" alt=""></span><div><b>Travel Expert</b><small>en línea</small></div></div>
+            <div class="chat__cuerpo">
+              <div class="burbuja burbuja--te burbuja--link" style="--d:.3s">
+                <div class="link-prev">
+                  <div class="link-prev__img"><span>Cotización</span><strong>Cancún en familia</strong></div>
+                  <div class="link-prev__txt"><b>Tu cotización de viaje</b><small>travelexpertgt.com</small></div>
+                </div>
+                <span>¡Lista tu cotización! Aquí la puedes ver 👇</span>
+                <u>travelexpertgt.com/cotizacion/?id=cancun-familia</u>
+              </div>
+              <span class="toque" style="--d:1.6s"></span>
+              <p class="burbuja burbuja--yo" style="--d:2.5s">¡Se ve increíble! 😍</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="como__panel" role="tabpanel" id="como-panel-3" aria-labelledby="como-tab-3" hidden>
+        <div class="como__texto">
+          <span class="como__num">Paso 3 de 4</span>
+          <h3>Confirma tu viaje, nosotros nos encargamos</h3>
+          <p>Te explicamos las condiciones de reserva, las opciones de pago y los plazos para que tomes tu decisión con total tranquilidad. Una vez confirmada tu propuesta y recibido el pago correspondiente, nos encargamos de gestionar tus reservas.</p>
+        </div>
+        <div class="como__ilus" aria-hidden="true">
+          <div class="reserva">
+            <p class="reserva__titulo">Cancún en familia</p>
+            <dl>
+              <div style="--d:.2s"><dt>Viajeros</dt><dd>4</dd></div>
+              <div style="--d:.4s"><dt>Anticipo para reservar</dt><dd>50%</dd></div>
+              <div style="--d:.6s"><dt>Fecha límite de pago</dt><dd>20 feb</dd></div>
+            </dl>
+            <span class="reserva__boton">Confirmar por WhatsApp</span>
+            <span class="reserva__sello">¡Reservado!</span>
+          </div>
+        </div>
+      </div>
+      <div class="como__panel" role="tabpanel" id="como-panel-4" aria-labelledby="como-tab-4" hidden>
+        <div class="como__texto">
+          <span class="como__num">Paso 4 de 4</span>
+          <h3>Viaja con tranquilidad, estamos contigo</h3>
+          <p>Nuestro acompañamiento va más allá de tu reserva. Gestionamos tu check-in de ida y regreso, te orientamos sobre los requisitos y formularios de viaje y resolvemos tus dudas antes, durante y después de tu aventura. Tú concéntrate en disfrutar, nosotros estamos para apoyarte.</p>
+        </div>
+        <div class="como__ilus" aria-hidden="true">
+          <div class="checklist">
+            <p class="checklist__cab">Tu viaje a Cancún <span>sale en 3 días</span></p>
+            <ul>
+              <li style="--d:.4s">Check-in de ida</li>
+              <li style="--d:1s">Declaración jurada de salida</li>
+              <li style="--d:1.6s">Formulario de llegada a México</li>
+              <li style="--d:2.2s">Check-in de regreso</li>
+            </ul>
+            <p class="nota-mano checklist__nota">¡Buen viaje! 💜</p>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tu cotización: en computadora el teléfono se queda fijo y recorre la cotización al bajar -->
+  <section class="cot" id="tu-cotizacion" data-cot data-etapa="0">
+    <div class="cot__fijo">
+      <div class="envoltura cot__rejilla">
+        <div class="cot__texto">
+          <h2 class="titulo-seccion">Tu cotización, siempre a la mano</h2>
+          <p>Todos los detalles de tu próximo viaje en un solo enlace. Consulta tu propuesta, accede a las últimas actualizaciones, compártela con tus compañeros de viaje y confirma cuando estés listo.</p>
+          <ol class="cot__pasos" aria-label="Lo que puedes hacer con tu cotización">
+          <li><button type="button" class="cot-paso" data-etapa-btn="0"><span class="cot-paso__ico"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>Consulta tu propuesta</span></button></li>
+          <li><button type="button" class="cot-paso" data-etapa-btn="1"><span class="cot-paso__ico"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></svg></span><span>Accede a las últimas actualizaciones</span></button></li>
+          <li><button type="button" class="cot-paso" data-etapa-btn="2"><span class="cot-paso__ico"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg></span><span>Compártela con tus compañeros de viaje</span></button></li>
+          <li><button type="button" class="cot-paso" data-etapa-btn="3"><span class="cot-paso__ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg></span><span>Confirma cuando estés listo</span></button></li>
+          </ol>
+          <p class="cot__cierre">Sin descargas y sin archivos perdidos, todo en un solo enlace.</p>
+        </div>
+
+        <div class="cot__escena" aria-hidden="true">
+          <p class="nota-mano cot__nota">todo en un <br>solo enlace ✓</p>
+
+          <!-- globos flotantes, uno por etapa -->
+          <div class="globo globo--ruta" data-globo="0"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg><b>GUA</b><i></i><b>CUN</b></div>
+          <div class="globo globo--sync" data-globo="1"><span class="globo__giro"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></svg></span><span><b>Actualizado</b><small>hace 2 min</small></span></div>
+          <div class="globo globo--gente" data-globo="2"><span class="avatares"><i style="--c:#783EEC">A</i><i style="--c:#0CC0DF">M</i><i style="--c:#F28C6B">J</i></span><span><b>Compartido</b><small>con 3 viajeros</small></span></div>
+          <div class="globo globo--ok" data-globo="3"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg><span><b>¡Confirmado!</b><small>Te escribimos por WhatsApp</small></span></div>
+
+          <div class="tel">
+            <div class="tel__pantalla">
+              <div class="tel__barra"><span>9:41</span><span class="tel__isla"></span><span>● ● ●</span></div>
+              <div class="tel__url">🔒 travelexpertgt.com</div>
+              <div class="tel__scroll">
+                <div class="mq__cab"><img src="/compartido/img/logo-blanco.png" alt=""></div>
+                <div class="mq__portada">
+                  <span>Cotización para Familia Ejemplo</span>
+                  <strong>Cancún en familia</strong>
+                  <em>22 al 27 mar</em><em>4 viajeros</em>
+                </div>
+                <div class="mq__resumen"><div><span>Total</span><b>USD 3,800</b></div><div><span>Por persona</span><b>USD 950</b></div></div>
+                <p class="mq__h">Vuelos</p>
+                <div class="mq__vuelo"><div><b>GUA</b><small>07:10</small></div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></i><div><b>CUN</b><small>09:05</small></div></div>
+                <div class="mq__vuelo"><div><b>CUN</b><small>10:15</small></div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></i><div><b>GUA</b><small>12:00</small></div></div>
+                <p class="mq__h">Hospedaje</p>
+                <div class="mq__caja"><b>Hotel todo incluido</b><small>5 noches, zona hotelera</small></div>
+                <p class="mq__h">Itinerario</p>
+                <div class="mq__dia"><b>Día 1</b>Llegada y playa</div>
+                <div class="mq__dia"><b>Día 2</b>Isla Mujeres</div>
+                <div class="mq__dia"><b>Día 3</b>Día libre</div>
+                <div class="mq__dia"><b>Día 4</b>Xcaret</div>
+                <p class="mq__h">Precio desglosado</p>
+                <div class="mq__precio">
+                  <div><span>Boletos aéreos</span><b>1,400</b></div>
+                  <div><span>Hotel 5 noches</span><b>1,800</b></div>
+                  <div><span>Tours y traslados</span><b>480</b></div>
+                  <div><span>Tarifa de emisión</span><b>120</b></div>
+                  <div class="mq__total"><span>Total</span><b>USD 3,800</b></div>
+                </div>
+                <p class="mq__h">Pago y vigencia</p>
+                <div class="mq__caja"><b>Anticipo 50%</b><small>Precio válido hasta 31 ene</small></div>
+                <div class="mq__boton">Confirmar por WhatsApp</div>
+                <div class="mq__pie"></div>
+              </div>
+              <!-- hoja de compartir -->
+              <div class="tel__hoja">
+                <span class="tel__asa"></span>
+                <b>Compartir cotización</b>
+                <div class="tel__contactos">
+                  <span><i style="--c:#783EEC">A</i>Ana</span>
+                  <span><i style="--c:#0CC0DF">M</i>Mario</span>
+                  <span><i style="--c:#F28C6B">J</i>Julia</span>
+                  <span><i style="--c:#25D366">W</i>WhatsApp</span>
+                </div>
+              </div>
+              <div class="tel__toque"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experiencia: pasaporte con sellos. Los países están en web/js/destinos.js -->
+  <section class="exp">
+    <div class="envoltura exp__rejilla">
+      <div class="exp__texto" data-revelar>
+        <h2>Experiencia sin fronteras</h2>
+        <p>Travel Expert nace de la pasión por viajar y de la experiencia profesional en turismo, planificación de rutas y acompañamiento de viajeros. Combinamos conocimiento de destinos y atención personalizada para transformar tus ideas en grandes experiencias.</p>
+      </div>
+      <figure class="exp__pasaporte" data-pasaporte>
+        <div class="pasaporte">
+          <div class="pasaporte__tapa" aria-hidden="true"></div>
+          <div class="pasaporte__hoja pasaporte__hoja--izq">
+            <span class="pasaporte__marca" aria-hidden="true">Visas</span><svg class="pasaporte__agua" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><ellipse cx="50" cy="50" rx="19" ry="44"/><path d="M6 50h88M12 28h76M12 72h76"/></svg>
+            <div class="pasaporte__sellos" data-sellos="0"></div>
+            <span class="pasaporte__num" aria-hidden="true">22</span>
+          </div>
+          <div class="pasaporte__hoja pasaporte__hoja--der">
+            <span class="pasaporte__marca" aria-hidden="true">Visas</span><svg class="pasaporte__agua" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><ellipse cx="50" cy="50" rx="19" ry="44"/><path d="M6 50h88M12 28h76M12 72h76"/></svg>
+            <div class="pasaporte__sellos" data-sellos="1"></div>
+            <span class="pasaporte__num" aria-hidden="true">23</span>
+          </div>
+          <span class="pasaporte__lomo" aria-hidden="true"></span>
+          <div class="pasaporte__portada" aria-hidden="true">
+            <img src="/compartido/img/logo-blanco.png" alt="" width="160" height="40">
+            <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="30" cy="30" rx="11" ry="26" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 30h52M8 17h44M8 43h44" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span class="pasaporte__titulo">Pasaporte</span>
+            <span class="pasaporte__sub">Planeamos, tú disfrutas</span>
+          </div>
+        </div>
+        <figcaption class="solo-lectores">Pasaporte con los sellos de los 22 países que hemos visitado: México, El Salvador, Honduras, Costa Rica, Panamá, Colombia, Perú, Bolivia, Chile, Argentina, Uruguay, Brasil, República Dominicana, España, Francia, Bélgica, Países Bajos, Noruega, República Checa, Suiza, Italia y Egipto.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Contacto: cierre con el pase de abordar de tu próximo viaje -->
+  <section class="contacto" id="contacto" data-contacto>
+    <div class="envoltura contacto__rejilla">
+      <div class="contacto__texto">
+        <h2 class="contacto__titulo"><span class="palabra" style="--i:0"><span>¿Cuál</span></span> <span class="palabra" style="--i:1"><span>es</span></span> <span class="palabra" style="--i:2"><span>tu</span></span> <span class="palabra" style="--i:3"><span>próximo</span></span> <span class="palabra" style="--i:4"><span>destino?</span></span></h2>
+        <p class="contacto__intro">Ese viaje que tienes en mente comienza aquí. Cuéntanos qué imaginas y diseñaremos una propuesta personalizada para convertirlo en realidad.</p>
+        <div class="contacto__redes">
+          <p>Síguenos y encuentra inspiración para tu próxima aventura.</p>
+          <ul>
+            <li><a class="red red--ig" data-red="instagram" href="https://www.instagram.com/travelexpertgt/" target="_blank" rel="noopener" aria-label="Instagram de Travel Expert" style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a></li>
+            <li><a class="red red--fb" data-red="facebook" href="#contacto" aria-label="Facebook de Travel Expert" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a></li>
+            <li><a class="red red--tt" data-red="tiktok" href="#contacto" aria-label="TikTok de Travel Expert" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2.2 1.8 3.6 4 3.8v3a7.2 7.2 0 0 1-4-1.3v6.3a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.1a2.6 2.6 0 1 0 1.8 2.4V3z"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="contacto__pase">
+        <div class="impresora" aria-hidden="true"><span class="impresora__luz"></span><span class="impresora__ranura"></span></div>
+        <div class="pf-salida">
+          <article class="pf" data-pf aria-label="Pase de abordar de tu próximo viaje, desde Guatemala hacia el destino que imagines">
+            <div class="pf__principal">
+              <header class="pf__cab">
+                <img class="pf__logo" src="/compartido/img/logo-blanco.png" alt="" width="96" height="24">
+                <span>Pase de abordar</span>
+                <span class="pf__vuelo">Tu próximo viaje</span>
+              </header>
+              <div class="pf__cuerpo">
+                <div class="pf__ruta">
+                  <div>
+                    <span class="pf__et">Desde</span>
+                    <strong class="pf__iata">GUA</strong>
+                    <span class="pf__ciudad">Guatemala</span>
+                  </div>
+                  <div class="pf__trayecto" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div>
+                  <div class="pf__destino">
+                    <span class="pf__et">Hacia</span>
+                    <strong class="pf__flap" data-pf-flap><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span></strong>
+                    <span class="pf__ciudad" data-pf-pais>A donde quieras ir</span>
+                  </div>
+                </div>
+                <dl class="pf__datos">
+                  <div><dt>Pasajero</dt><dd>Tú</dd></div>
+                  <div><dt>Fecha</dt><dd>Cuando quieras</dd></div>
+                  <div><dt>Itinerario</dt><dd>A tu medida</dd></div>
+                  <div><dt>Asiento</dt><dd>Ventana</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="pf__talon">
+              <header class="pf__cab pf__cab--talon">Abordar aquí</header>
+              <div class="pf__talon-cuerpo">
+                <a class="pf__wa" data-wa="Hola, quiero cotizar mi viaje" href="#contacto">
+                  <span class="pf__wa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg></span>
+                  <span>Cotizar mi viaje por WhatsApp</span>
+                </a>
+                <svg class="pf__barras" data-pf-barras viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="contacto__lema">Planeamos, tú disfrutas.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 70 6, 150 22, 210 12 S 280 8, 296 14"/></svg></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <div class="pie__fila">
+      <a class="pie__marca" href="#" aria-label="Travel Expert, volver al inicio"><img src="/compartido/img/logo-lema-blanco.png" alt="Travel Expert. Planeamos, tú disfrutas." width="430" height="200"></a>
+      <p class="pie__texto">Agencia de viajes guatemalteca, especializada en experiencias personalizadas y planificación de viajes, con atención 100&nbsp;% en línea.</p>
+    </div>
+    <div class="pie__fila pie__fila--base">
+      <ul class="pie__redes">
+        <li><a data-red="instagram" href="https://www.instagram.com/travelexpertgt/">Instagram</a></li>
+        <li><a data-red="facebook" href="#">Facebook</a></li>
+        <li><a data-red="tiktok" href="#">TikTok</a></li>
+      </ul>
+      <p class="pie__derechos">© <span data-anio>2026</span> Travel Expert. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/compartido/js/config.js"></script>
+<script src="/web/js/site.js"></script>
+<script src="/web/js/destinos.js"></script>
+<script src="/web/js/pasaporte.js"></script>
+<script src="/web/js/contacto.js"></script>
+</body>
+</html>
