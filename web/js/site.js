@@ -1,19 +1,35 @@
 /* Página principal: enlaces, cabecera, parallax y pase de abordar */
 (function () {
   var C = window.TE_CONFIG || {};
-  var wa = (C.WHATSAPP || "").replace(/\D/g, "");
-  var ig = "https://www.instagram.com/" + (C.INSTAGRAM || "travelexpertgt") + "/";
   var sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- WhatsApp e Instagram ---------- */
-  document.querySelectorAll("[data-wa]").forEach(function (a) {
-    var msg = a.getAttribute("data-wa") || "";
-    // Sin número configurado, mandamos a Instagram para no dejar un botón roto
-    a.href = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg) : ig;
-    a.target = "_blank";
-    a.rel = "noopener";
-  });
-  document.querySelectorAll("[data-ig]").forEach(function (a) { a.href = ig; });
+  /* ---------- WhatsApp, Instagram y textos (se editan en el panel, en Mi negocio) ---------- */
+  function aplicarNegocio() {
+    var wa = (C.WHATSAPP || "").replace(/\D/g, "");
+    var ig = "https://www.instagram.com/" + (C.INSTAGRAM || "travelexpertgt") + "/";
+    var T = C.TEXTOS || {};
+    document.querySelectorAll("[data-wa]").forEach(function (a) {
+      var msg = T[a.getAttribute("data-wa-msj")] || a.getAttribute("data-wa") || "";
+      // Sin número configurado, mandamos a Instagram para no dejar un botón roto
+      a.href = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg) : ig;
+      a.target = "_blank";
+      a.rel = "noopener";
+    });
+    document.querySelectorAll("[data-ig]").forEach(function (a) { a.href = ig; });
+    document.querySelectorAll("[data-texto]").forEach(function (el) {
+      var t = T[el.getAttribute("data-texto")];
+      if (t) el.textContent = t;
+    });
+    document.querySelectorAll("[data-cifra]").forEach(function (el) {
+      var t = T[el.getAttribute("data-cifra")];
+      if (!t) return;
+      var m = String(t).match(/^(\d+)(.*)$/);
+      el.setAttribute("data-cuenta", m ? m[1] : t);
+      el.setAttribute("data-sufijo", m ? m[2] : "");
+      el.textContent = t;
+    });
+  }
+  if (window.TE && TE.sitio) TE.sitio.alCambiar(aplicarNegocio); else aplicarNegocio();
   document.querySelectorAll("[data-anio]").forEach(function (s) { s.textContent = new Date().getFullYear(); });
 
   /* ---------- Menú de celular ---------- */

@@ -20,17 +20,17 @@ window.TE_CONFIG = {
   },
 
   // 2) Tu dominio (sin "/" al final). Se usa para armar los links de cotización.
-  SITE_URL: "",
+  SITE_URL: "https://travelexpertgt.com",
 
-  // 3) WhatsApp con código de país, solo números. Ej: "50255555555"
+  // 3) y 4) WhatsApp y redes: ahora se llenan en el panel, en "Mi negocio".
+  //    Lo de aquí solo se usa si en Mi negocio están vacíos.
   WHATSAPP: "",
 
-  // 4) Redes sociales
   INSTAGRAM: "travelexpertgt",   // usuario, sin @
   FACEBOOK: "",                   // link completo de tu página, ej. "https://www.facebook.com/..."
   TIKTOK: "",                     // usuario, sin @
 
-  // 5) Cómo firmas las notas de las cotizaciones
+  // 5) Cómo firmas las notas de las cotizaciones (también se cambia en Mi negocio)
   FIRMA: "Travel Expert",
 
   // Moneda por defecto de las cotizaciones nuevas

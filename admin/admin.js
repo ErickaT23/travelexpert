@@ -83,6 +83,7 @@
     var v = obtener(actual, ruta);
     var tipo = opc.tipo || "text";
     var attrs = 'id="' + id + '" data-ruta="' + ruta + '"' + (opc.num ? ' data-num="1"' : "") +
+      (opc.sug ? ' data-sug="' + opc.sug + '" autocomplete="off"' : "") + (opc.lineas ? " data-sug-lineas" : "") +
       (opc.ph ? ' placeholder="' + esc(opc.ph) + '"' : "") + (opc.extra || "");
     var control;
     if (tipo === "textarea") {
@@ -96,7 +97,7 @@
     } else {
       control = '<input type="' + tipo + '" ' + attrs + ' value="' + esc(v) + '"' + (tipo === "number" ? ' inputmode="decimal" step="any" min="0"' : "") + ">";
     }
-    return '<div class="campo' + (opc.clase ? " " + opc.clase : "") + '"><label for="' + id + '">' + etiqueta + "</label>" + control +
+    return '<div class="campo' + (opc.clase ? " " + opc.clase : "") + '"><label for="' + id + '"' + (opc.sinEtiqueta ? ' class="solo-lectores"' : "") + ">" + etiqueta + "</label>" + control +
       (opc.ayuda ? '<p class="ayuda">' + opc.ayuda + "</p>" : "") + "</div>";
   }
 
@@ -178,6 +179,7 @@
     calendario: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 9.5h18M8 2.8v3.4M16 2.8v3.4M12 13v4M10 15h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     proveedor: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l1.6-5.2A1.2 1.2 0 0 1 5.8 4h12.4a1.2 1.2 0 0 1 1.2.8L21 10M3 10h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13.5V20h14v-6.5M10 20v-4h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     reportes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8 16v-4M12 16V8M16 16v-6M20 16V6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    negocio: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.5" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 16.5c.5-1.7 1.6-2.6 3-2.6s2.5.9 3 2.6M14 10h4M14 13.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>',
     buscar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   };
 
@@ -186,7 +188,9 @@
     raiz: raiz, esc: esc, toast: toast, dialogo: dialogo, I: I, abrir: abrir, fechaCorta: fechaCorta,
     marco: function () { return marco.apply(null, arguments); },
     cotizaciones: function () { return cache; },
-    setCotizaciones: function (l) { cache = l; }
+    setCotizaciones: function (l) { cache = l; },
+    setSucio: function (v) { sucio = !!v; },
+    campo: function () { return campo.apply(null, arguments); }
   };
 
   /* Marco del panel: menú lateral en compu y barra de pestañas abajo en celular */
@@ -202,7 +206,7 @@
           item("#/", "inicio", I.inicio, "Inicio") + item("#/seguimiento", "seguimiento", I.tablero, "Seguimiento") + item("#/clientes", "clientes", I.clientes, "Clientes") +
           item("#/cotizaciones", "lista", I.lista, "Cotizaciones") + item("#/pagos", "pagos", I.pagos, "Pagos") + item("#/contabilidad", "contabilidad", I.libro, "Contabilidad") +
           item("#/proveedores", "proveedores", I.proveedor, "Proveedores") + item("#/reportes", "reportes", I.reportes, "Reportes") +
-          item("#/ajustes", "ajustes", I.ajustes, "Ajustes") + "</nav>" +
+          item("#/negocio", "negocio", I.negocio, "Mi negocio") + item("#/ajustes", "ajustes", I.ajustes, "Ajustes") + "</nav>" +
         '<div class="app-lado__pie">' +
           (TE.modoDemo ? '<p class="app-demo"><strong>Modo demo.</strong> Todo se guarda solo en este navegador. Conecta Firebase (LEEME.md) para que tus clientes abran los links.</p>'
             : '<button type="button" class="app-nav__item" data-salir>' + I.salir + "<span>Salir</span></button>") +
@@ -218,10 +222,10 @@
         item("#/seguimiento", "seguimiento", I.tablero, "Seguimiento") +
         '<a class="app-tabs__nueva" href="#/nueva" aria-label="Nueva cotización">' + I.mas + "</a>" +
         item("#/cotizaciones", "lista", I.lista, "Cotizaciones") +
-        '<details class="app-mas' + (/^(clientes|pagos|contabilidad|proveedores|reportes|ajustes)$/.test(activo) ? " activo" : "") + '"><summary class="app-nav__item">' + I.puntos + "<span>Más</span></summary>" +
+        '<details class="app-mas' + (/^(clientes|pagos|contabilidad|proveedores|reportes|negocio|ajustes)$/.test(activo) ? " activo" : "") + '"><summary class="app-nav__item">' + I.puntos + "<span>Más</span></summary>" +
           '<div class="app-mas__menu">' + item("#/clientes", "clientes", I.clientes, "Clientes") + item("#/pagos", "pagos", I.pagos, "Pagos") +
             item("#/contabilidad", "contabilidad", I.libro, "Contabilidad") + item("#/proveedores", "proveedores", I.proveedor, "Proveedores") +
-            item("#/reportes", "reportes", I.reportes, "Reportes") + item("#/ajustes", "ajustes", I.ajustes, "Ajustes de pago") + "</div></details>" +
+            item("#/reportes", "reportes", I.reportes, "Reportes") + item("#/negocio", "negocio", I.negocio, "Mi negocio") + item("#/ajustes", "ajustes", I.ajustes, "Ajustes de pago") + "</div></details>" +
       "</nav>" +
     "</div>";
   }
@@ -400,16 +404,16 @@
         '<section class="bloque" id="b-datos"><h2>Datos del viaje</h2>' +
           '<div class="solo-cel">' + campo("Estado de la cotización", "estado", { tipo: "select", opciones: est, ayuda: "En borrador tu cliente aún no puede abrir el link." }) + "</div>" +
           '<div class="rejilla">' +
-          campo("Nombre del viaje", "titulo", { ph: "Ej: Cancún en familia", clase: "ancho-2" }) +
-          campo("Cliente", "cliente", { ph: "Ej: Familia López" }) +
-          campo("Destino", "datos.destino", { ph: "Ej: Cancún, México" }) +
+          campo("Nombre del viaje", "titulo", { ph: "Ej: Cancún en familia", clase: "ancho-2", sug: "titulo" }) +
+          campo("Cliente", "cliente", { ph: "Ej: Familia López", sug: "cliente" }) +
+          campo("Destino", "datos.destino", { ph: "Ej: Cancún, México", sug: "destino" }) +
           campo("Fecha de salida", "datos.salida", { tipo: "date" }) +
           campo("Fecha de regreso", "datos.regreso", { tipo: "date" }) +
           campo("Adultos", "datos.adultos", { tipo: "number", num: true }) +
           campo("Niños", "datos.ninos", { tipo: "number", num: true }) +
           campo("Infantes", "datos.infantes", { tipo: "number", num: true }) +
           campoFotos("datos.portada", { una: true, etiqueta: "Foto de portada (opcional)", clase: "ancho-3", ayuda: "Una foto del destino. Si no pones ninguna, la portada sale en color morado." }) +
-          campo("Mensaje de bienvenida (opcional)", "datos.intro", { tipo: "textarea", filas: 2, clase: "ancho-3" }) +
+          campo("Mensaje de bienvenida (opcional)", "datos.intro", { tipo: "textarea", filas: 2, clase: "ancho-3", sug: "intro" }) +
           '<div class="campo ancho-3"><label for="slug">Link de la cotización</label>' +
             '<div class="slug"><span class="slug__base">' + esc(TE.linkCotizacion("").replace(/(\?id=|\/c\/)$/, "$1")) + '</span><input id="slug" data-ruta="slug" value="' + esc(q.slug) + '"></div>' +
             '<p class="ayuda">Se arma solo con el nombre del viaje. Puedes cambiarlo; usa letras, números y guiones.</p></div>' +
@@ -421,25 +425,17 @@
         '<section class="bloque" id="b-traslados"></section>' +
         '<section class="bloque" id="b-tours"></section>' +
         '<section class="bloque" id="b-itinerario"></section>' +
-        '<section class="bloque" id="b-incluye"><h2>Qué incluye</h2><div class="rejilla">' +
-          campo("Incluye", "datos.incluye", { tipo: "textarea", filas: 6, ayuda: "Una cosa por línea.", clase: "ancho-15" }) +
-          campo("No incluye", "datos.no_incluye", { tipo: "textarea", filas: 6, ayuda: "Una cosa por línea.", clase: "ancho-15" }) +
-        "</div></section>" +
+        '<section class="bloque" id="b-incluye"></section>' +
 
         '<section class="bloque" id="b-precio"></section>' +
 
-        '<section class="bloque" id="b-pago"><h2>Pago y vigencia</h2><div class="rejilla">' +
-          campo("Monto para reservar", "datos.pago.anticipo_monto", { tipo: "number", num: true, ph: "Ej: 2000", extra: ' min="0" step="0.01"', ayuda: "En la moneda de la cotización. En Travel Cuotas es el primer pago y el resto se divide en partes iguales." }) +
-          campo("Fecha límite de pago", "datos.pago.fecha_limite", { tipo: "date" }) +
-          campo("Precio válido hasta", "datos.pago.vigencia", { tipo: "date", ayuda: "Después de esta fecha, la cotización muestra un aviso de vencida." }) +
-          campo("Información para pagar en efectivo o transferencia", "datos.pago.formas", { tipo: "textarea", filas: 3, ph: "Ej: Transferencia o depósito a Banco X, cuenta monetaria…", clase: "ancho-3" }) +
-          campo("Términos y condiciones", "datos.pago.condiciones", { tipo: "textarea", filas: 7, clase: "ancho-3", ayuda: "Uno por línea. El cliente los ve en una sección desplegable. Los de cada cotización nueva salen de tus Ajustes de pago." }) +
-        "</div></section>" +
+        '<section class="bloque" id="b-pago"></section>' +
 
         '<section class="bloque" id="b-nota"><h2>Nota personal</h2>' +
-          campo("Aparece con letra a mano al final de la cotización", "datos.nota", { tipo: "textarea", filas: 3, ph: "Ej: ¡Este viaje les va a encantar!" }) +
+          campo("Aparece con letra a mano al final de la cotización", "datos.nota", { tipo: "textarea", filas: 3, ph: "Ej: ¡Este viaje les va a encantar!", sug: "nota" }) +
         "</section>" +
         '<section class="bloque" id="b-operacion"><h2>Pagos y pendientes</h2></section>' +
+        '<section class="bloque" id="b-viaje"></section>' +
 
             '<div class="ed-pasos" data-pasos></div>' +
           "</main>" +
@@ -458,17 +454,21 @@
       "</div>";
 
     vistaPreviaLista = false;
-    pintarSecciones(); pintarVuelos(); pintarHoteles(); pintarTraslados(); pintarTours(); pintarItinerario(); pintarPrecio(); pintarOperacion(); aplicarSecciones();
+    pintarSecciones(); pintarVuelos(); pintarHoteles(); pintarTraslados(); pintarTours(); pintarItinerario(); pintarIncluye(); pintarPrecio(); pintarPago(); pintarOperacion(); pintarViaje(); aplicarSecciones();
     cargarClientesEditor();
     irSeccion(/[?&]sec=operacion/.test(location.hash) ? "operacion" : "datos", true);
     ajustarVista();
   }
 
   /* ---------- Pagos y pendientes (solo para ti) ---------- */
-  var clientesEd = [], seguimientosEd = [], tcAjustes = "", provDirectorio = [];
+  var clientesEd = [], seguimientosEd = [], tcAjustes = "", provDirectorio = [], ajustesEd = null, toursBiblio = [], diasBiblio = [];
   async function cargarClientesEditor() {
     try { clientesEd = await TE.db.reg.listar("clientes"); seguimientosEd = await TE.db.reg.listar("seguimientos"); } catch (e) { clientesEd = []; seguimientosEd = []; }
-    try { tcAjustes = TE.copiaAjustes(await TE.db.leerAjustes()).tipo_cambio || ""; } catch (e) {}
+    try { ajustesEd = TE.copiaAjustes(await TE.db.leerAjustes()); tcAjustes = ajustesEd.tipo_cambio || ""; } catch (e) {}
+    try { toursBiblio = await TE.db.reg.listar("tours"); } catch (e) { toursBiblio = []; }
+    try { diasBiblio = await TE.db.reg.listar("dias"); } catch (e) { diasBiblio = []; }
+    // Sin cotizaciones en memoria (entraste directo a una), se cargan para las sugerencias
+    if (!cache.length) { try { cache = await TE.db.listar(); } catch (e) {} }
     if (TE.panelVistas) {
       provDirectorio = await TE.panelVistas.nombresProveedores();
       var dl = document.getElementById("dl-proveedores");
@@ -693,7 +693,8 @@
     ["precio", "Precio", "b-precio", "Arma el precio y elige las formas de pago."],
     ["pago", "Pago y vigencia", "b-pago", "Monto para reservar, fechas, información para pagar y términos."],
     ["nota", "Nota personal", "b-nota", "Un mensaje tuyo con letra a mano al final."],
-    ["operacion", "Pagos y pendientes", "b-operacion", "Solo para ti: cliente, cobros, pagos a proveedores y check-list del viaje."]
+    ["operacion", "Pagos y pendientes", "b-operacion", "Solo para ti: cliente, cobros, pagos a proveedores y check-list del viaje."],
+    ["viaje", "Mi viaje (cliente)", "b-viaje", "Cuando compre: un link con sus códigos de reserva, pagos, documentos y contactos."]
   ];
   var ICO_SEC = {
     datos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
@@ -707,7 +708,8 @@
     precio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2.5-1.5L13 21l-1.5-1.5L10 21l-2.5-1.5L6 21zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     pago: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M2.5 9.5h19M6 15h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     nota: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="1.9"/></svg>',
-    operacion: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 4V2.8h6V4M8.5 12.5l2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    operacion: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 4V2.8h6V4M8.5 12.5l2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    viaje: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 7V5.3A1.3 1.3 0 0 1 10.3 4h3.4A1.3 1.3 0 0 1 15 5.3V7M8 7v12.5M16 7v12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
   };
   /* Estado de cada sección para el menú: lista, vacía, oculta o le falta algo */
   function estadoSeccion(k) {
@@ -730,8 +732,13 @@
     if (k === "itinerario") n = (d.itinerario || []).filter(function (x) { return x.titulo || x.detalle; }).length;
     if (k === "incluye") n = TE.lineasTexto(d.incluye).length;
     if (k === "precio") return TE.totales(d).total ? { estado: "ok" } : { estado: "falta", texto: "Falta el precio" };
-    if (k === "pago") { var p = d.pago || {}; return p.vigencia ? { estado: "ok" } : (p.anticipo_monto || p.formas || p.condiciones ? { estado: "falta", texto: "Falta la vigencia" } : { estado: "vacia" }); }
+    if (k === "pago") { var p = d.pago || {}; return p.vigencia ? (p.vigencia < TE.hoyISO() && actual.estado !== "aceptada" ? { estado: "falta", texto: "El precio ya venció" } : { estado: "ok" }) : (p.anticipo_monto || p.anticipo_pct || p.anticipo_viajero || p.formas || p.condiciones ? { estado: "falta", texto: "Falta la vigencia" } : { estado: "vacia" }); }
     if (k === "nota") return d.nota ? { estado: "ok" } : { estado: "vacia" };
+    if (k === "viaje") {
+      var vj = (d.interno || {}).viaje || {};
+      if (vj.activo) return { estado: "ok" };
+      return actual.estado === "aceptada" ? { estado: "falta", texto: "Crea el link de su viaje" } : { estado: "vacia" };
+    }
     if (k === "operacion") {
       var itO = d.interno || {}, ec = TE.estadoCobro(actual);
       if (ec.estado === "atrasado") return { estado: "falta", texto: "Hay un cobro atrasado" };
@@ -774,6 +781,12 @@
   }
   function irSeccion(k, sinScroll) {
     seccionActiva = k;
+    var dI = actual && actual.datos;
+    if (k === "incluye" && dI && !TE.lineasTexto(dI.incluye).length && !TE.lineasTexto(dI.no_incluye).length &&
+      ((dI.vuelos || []).length || (dI.hoteles || []).length || (dI.tours || []).length || (dI.traslados || []).length)) {
+      llenarIncluye("todo");
+      setTimeout(function () { toast("Llené Incluye y No incluye con los datos de tu cotización. Revísalo y ajusta lo que quieras."); }, 50);
+    }
     SECS.forEach(function (s) {
       var b = document.getElementById(s[2]);
       if (b) b.classList.toggle("activo", s[0] === k);
@@ -823,6 +836,14 @@
   });
   window.addEventListener("resize", function () { ajustarVista(); });
 
+  /* Ciudad, país y nombre del aeropuerto debajo del código */
+  function infoAeropuerto(c) {
+    c = String(c || "").trim().toUpperCase();
+    if (!c) return "Escribe el código o la ciudad y elige de la lista.";
+    var a = TE.infoIATA && TE.infoIATA(c);
+    if (!a) return /^[A-Z]{3}$/.test(c) ? '<span class="aviso-txt">No encuentro ' + esc(c) + ". Revisa el código.</span>" : "Elige un aeropuerto de la lista.";
+    return '<b class="iata-ok">' + esc(a.ciudad) + (a.paisNombre ? ", " + esc(a.paisNombre) : "") + "</b>" + (a.nombre ? " · " + esc(a.nombre) : "");
+  }
   function pintarVuelos() {
     var v = actual.datos.vuelos;
     document.getElementById("b-vuelos").innerHTML = "<h2>Vuelos</h2>" +
@@ -833,16 +854,16 @@
         var r = "datos.vuelos." + i + ".";
         return '<div class="fila"><div class="fila__cab"><strong>Vuelo ' + (i + 1) + "</strong>" + botonesFila("vuelos", i, v.length) + "</div>" +
           '<div class="rejilla rejilla--4">' +
-            campo("Tramo", r + "tramo", { ph: "Ida, Regreso, Conexión" }) +
+            campo("Tramo", r + "tramo", { ph: "Ida, Regreso, Conexión", sug: "tramo" }) +
             campo("Fecha", r + "fecha", { tipo: "date" }) +
-            campo("Aerolínea", r + "aerolinea") +
-            campo("No. de vuelo", r + "vuelo") +
-            campo("Sale de (código)", r + "origen", { ph: "GUA", extra: ' maxlength="4" class="mayus"' }) +
+            campo("Aerolínea", r + "aerolinea", { sug: "aerolinea" }) +
+            campo("No. de vuelo", r + "vuelo", { ph: "CM 123", extra: ' class="mayus"' }) +
+            campo("Sale de (código)", r + "origen", { ph: "GUA", extra: ' maxlength="30" class="mayus"', sug: "iata", ayuda: infoAeropuerto(x.origen) }) +
             campo("Hora de salida", r + "sale", { tipo: "time" }) +
-            campo("Llega a (código)", r + "destino", { ph: "MIA", extra: ' maxlength="4" class="mayus"' }) +
+            campo("Llega a (código)", r + "destino", { ph: "MIA", extra: ' maxlength="30" class="mayus"', sug: "iata", ayuda: infoAeropuerto(x.destino) }) +
             campo("Hora de llegada", r + "llega", { tipo: "time" }) +
-            campo("Escalas", r + "escalas", { ph: "Directo, 1 escala en…", clase: "ancho-2" }) +
-            campo("Equipaje", r + "equipaje", { ph: "Maleta de 23 kg + carry-on", clase: "ancho-2" }) +
+            campo("Escalas", r + "escalas", { ph: "Directo, 1 escala en…", clase: "ancho-2", sug: "escalas" }) +
+            campo("Equipaje", r + "equipaje", { ph: "Maleta de 23 kg + carry-on", clase: "ancho-2", sug: "equipaje" }) +
           "</div></div>";
       }).join("") +
       '<button type="button" class="boton boton--borde boton--chico" data-agregar="vuelos">Agregar vuelo</button>';
@@ -856,13 +877,13 @@
         var r = "datos.hoteles." + i + ".";
         return '<div class="fila"><div class="fila__cab"><strong>Hotel ' + (i + 1) + "</strong>" + botonesFila("hoteles", i, h.length) + "</div>" +
           '<div class="rejilla rejilla--4">' +
-            campo("Nombre del hotel", r + "nombre", { clase: "ancho-2" }) +
-            campo("Ciudad o zona", r + "ciudad", { clase: "ancho-2" }) +
+            campo("Nombre del hotel", r + "nombre", { clase: "ancho-2", sug: "hotel" }) +
+            campo("Ciudad o zona", r + "ciudad", { clase: "ancho-2", sug: "destino" }) +
             campo("Entrada", r + "entrada", { tipo: "date" }) +
             campo("Salida", r + "salida", { tipo: "date" }) +
-            campo("Habitaciones", r + "habitacion", { ph: "1 habitación" }) +
-            campo("Tipo de habitación", r + "tipo_habitacion", { ph: "Junior suite vista al mar" }) +
-            campo("Alimentación", r + "regimen", { ph: "Todo incluido, desayuno…", clase: "ancho-2" }) +
+            campo("Habitaciones", r + "habitacion", { ph: "1 habitación", sug: "habitacion" }) +
+            campo("Tipo de habitación", r + "tipo_habitacion", { ph: "Junior suite vista al mar", sug: "tipo_habitacion" }) +
+            campo("Alimentación", r + "regimen", { ph: "Todo incluido, desayuno…", clase: "ancho-2", sug: "regimen" }) +
             (TE.opcionesValidas(actual.datos).length > 1 || h.opcion ? campo("¿En qué opción va?", r + "opcion", { tipo: "select", opciones: [["", "En todas las opciones"]].concat(TE.opcionesValidas(actual.datos).map(function (o) { return [o.clave, "Solo en la opción " + o.clave + (o.nombre ? ": " + o.nombre : "")]; })), clase: "ancho-2" }) : "") +
             campo("Link del hotel (opcional)", r + "enlace", { ph: "https://…", clase: "ancho-4" }) +
             campoFotos(r + "fotos", { etiqueta: "Fotos del hotel", clase: "ancho-4", ayuda: "Hasta 8 fotos. La primera es la principal; usa ◀ para cambiar el orden." }) +
@@ -905,11 +926,11 @@
         var r = "datos.traslados." + i + ".";
         return '<div class="fila"><div class="fila__cab"><strong>Traslado ' + (i + 1) + "</strong>" + botonesFila("traslados", i, tr.length) + "</div>" +
           '<div class="rejilla rejilla--4">' +
-            campo("De dónde a dónde", r + "trayecto", { ph: "Aeropuerto de Cancún a tu hotel", clase: "ancho-2" }) +
+            campo("De dónde a dónde", r + "trayecto", { ph: "Aeropuerto de Cancún a tu hotel", clase: "ancho-2", sug: "trayecto" }) +
             campo("Fecha", r + "fecha", { tipo: "date" }) +
             campo("Hora (opcional)", r + "hora", { tipo: "time" }) +
             campo("Tipo", r + "modalidad", { tipo: "select", opciones: [["Privado", "Privado"], ["Compartido", "Compartido"], ["", "Sin especificar"]] }) +
-            campo("Detalle (opcional)", r + "detalle", { ph: "Te esperan con un letrero con tu nombre", clase: "ancho-3c" }) +
+            campo("Detalle (opcional)", r + "detalle", { ph: "Te esperan con un letrero con tu nombre", clase: "ancho-3c", sug: "detalle_traslado" }) +
           "</div></div>";
       }).join("") +
       '<button type="button" class="boton boton--borde boton--chico" data-agregar="traslados">Agregar traslado</button>';
@@ -918,17 +939,20 @@
   function pintarTours() {
     var to = actual.datos.tours;
     document.getElementById("b-tours").innerHTML = "<h2>Tours</h2>" +
+      '<div class="biblio-barra"><button type="button" class="boton boton--borde boton--chico" data-biblio-abrir>' + I.libro + "<span>Agregar de mis tours</span></button>" +
+        '<span class="ayuda">Tus tours guardados y los que ya cotizaste antes. Así no empiezas de cero.</span></div>' +
       (to.length ? "" : '<p class="ayuda">Sin tours. Si no agregas ninguno, la sección no aparece.</p>') +
       to.map(function (x, i) {
         var r = "datos.tours." + i + ".";
         return '<div class="fila"><div class="fila__cab"><strong>Tour ' + (i + 1) + "</strong>" + botonesFila("tours", i, to.length) + "</div>" +
           '<div class="rejilla rejilla--4">' +
-            campo("Nombre del tour", r + "nombre", { ph: "Isla Mujeres en catamarán", clase: "ancho-2" }) +
+            campo("Nombre del tour", r + "nombre", { ph: "Isla Mujeres en catamarán", clase: "ancho-2", sug: "tour" }) +
             campo("Fecha", r + "fecha", { tipo: "date" }) +
-            campo("Duración", r + "duracion", { ph: "Día completo, 4 horas…" }) +
+            campo("Duración", r + "duracion", { ph: "Día completo, 4 horas…", sug: "duracion" }) +
             campo("Qué incluye o qué harán", r + "detalle", { tipo: "textarea", filas: 2, clase: "ancho-4" }) +
             campoFotos(r + "fotos", { etiqueta: "Fotos del tour", clase: "ancho-4" }) +
-          "</div></div>";
+          "</div>" +
+          '<div class="fila__pie"><button type="button" class="mini" data-biblio-guardar="' + i + '">' + I.libro + (x.biblioteca_id ? "Actualizar en mis tours" : "Guardar en mis tours") + "</button></div></div>";
       }).join("") +
       '<button type="button" class="boton boton--borde boton--chico" data-agregar="tours">Agregar tour</button>';
   }
@@ -936,22 +960,509 @@
   function pintarItinerario() {
     var it = actual.datos.itinerario;
     var d = actual.datos;
+    var nDias = d.salida && d.regreso ? TE.noches(d.salida, d.regreso) + 1 : 0;
+    var vacios = it.filter(function (x) { return !String(x.titulo || "").trim() || !String(x.detalle || "").trim(); }).length;
     document.getElementById("b-itinerario").innerHTML = "<h2>Itinerario día a día</h2>" +
-      (it.length ? "" : '<p class="ayuda">Sin itinerario. Puedes crear los días automáticamente con las fechas del viaje.</p>') +
+      (nDias && (!it.length || vacios || it.length < nDias)
+        ? '<div class="llenar"><div><strong>' + (it.length ? "Completa los días que faltan" : "Arma el itinerario en un clic") + "</strong>" +
+            "<span>Uso tus vuelos, hotel, traslados y tours para escribir cada día. Lo que ya escribiste no se toca.</span></div>" +
+            '<button type="button" class="boton boton--principal boton--chico" data-llenar-itinerario>' + (it.length ? "Completar " + Math.max(vacios, nDias - it.length) + (Math.max(vacios, nDias - it.length) === 1 ? " día" : " días") : "Armar " + nDias + " días") + "</button></div>"
+        : "") +
+      (it.length || nDias ? "" : '<p class="ayuda">Sin itinerario. Pon las fechas de salida y regreso en Datos del viaje y te lo armo, o agrega los días a mano.</p>') +
       it.map(function (x, i) {
         var r = "datos.itinerario." + i + ".";
         var f = d.salida ? " (" + TE.fecha(TE.sumarDias(d.salida, i), true) + ")" : "";
-        return '<div class="fila fila--dia"><div class="fila__cab"><strong>Día ' + (i + 1) + f + "</strong>" + botonesFila("itinerario", i, it.length) + "</div>" +
+        return '<div class="fila fila--dia"><div class="fila__cab"><strong>Día ' + (i + 1) + f + "</strong>" +
+          '<button type="button" class="mini mini--sugerir" data-ideas-dia="' + i + '">Ideas para este día</button>' + botonesFila("itinerario", i, it.length) + "</div>" +
           '<div class="rejilla">' +
-            campo("Título del día", r + "titulo", { clase: "ancho-3" }) +
+            campo("Título del día", r + "titulo", { clase: "ancho-3", sug: "dia_titulo" }) +
             campo("Detalle", r + "detalle", { tipo: "textarea", filas: 2, clase: "ancho-3" }) +
             campo("Bandera del día", r + "pais", { tipo: "select", opciones: opcionesPais(i) }) +
-          "</div>" + etiquetasAdmin(i) + "</div>";
+          "</div>" + etiquetasAdmin(i) +
+          (String(x.titulo || "").trim() && String(x.detalle || "").trim() ? '<div class="fila__pie"><button type="button" class="mini" data-guardar-dia="' + i + '">' + I.libro + "Guardar en mis días</button></div>" : "") + "</div>";
       }).join("") +
       '<div class="botones-fila">' +
         '<button type="button" class="boton boton--borde boton--chico" data-agregar="itinerario">Agregar día</button>' +
-        (d.salida && d.regreso && !it.length ? '<button type="button" class="boton boton--borde boton--chico" data-generar-dias>Crear días según las fechas</button>' : "") +
       "</div>";
+  }
+
+  /* Qué incluye: se arma con los datos de la cotización y tus textos fijos de Ajustes */
+  function pintarIncluye() {
+    document.getElementById("b-incluye").innerHTML = "<h2>Qué incluye</h2>" +
+      '<div class="llenar llenar--suave"><div><strong>Llénalo con tu cotización</strong>' +
+        "<span>Vuelos, equipaje, noches de hotel, traslados y tours, más tus líneas fijas de Ajustes. Al escribir te sugiero más líneas.</span></div>" +
+        '<div class="botones-fila"><button type="button" class="boton boton--borde boton--chico" data-llenar-incluye="agregar">Agregar lo que falta</button>' +
+        '<button type="button" class="boton-texto" data-llenar-incluye="todo">Volver a armar</button></div></div>' +
+      '<div class="rejilla">' +
+        campo("Incluye", "datos.incluye", { tipo: "textarea", filas: 9, ayuda: "Una cosa por línea.", clase: "ancho-15", sug: "incluye", lineas: true }) +
+        campo("No incluye", "datos.no_incluye", { tipo: "textarea", filas: 9, ayuda: "Una cosa por línea.", clase: "ancho-15", sug: "no_incluye", lineas: true }) +
+      "</div>";
+  }
+  function llenarIncluye(modo) {
+    var d = actual.datos, g = TE.generarIncluye(d, ajustesEd || TE.copiaAjustes());
+    if (modo === "todo") { d.incluye = g.incluye; d.no_incluye = g.no_incluye; }
+    else {
+      var juntar = function (a, b) {
+        var ya = {}; TE.lineasTexto(a).forEach(function (l) { ya[l.toLowerCase()] = 1; });
+        return TE.lineasTexto(a).concat(TE.lineasTexto(b).filter(function (l) { return !ya[l.toLowerCase()]; })).join("\n");
+      };
+      d.incluye = juntar(d.incluye, g.incluye); d.no_incluye = juntar(d.no_incluye, g.no_incluye);
+    }
+    sucio = true; pintarIncluye(); marcarCambios();
+  }
+
+  /* ---------- Pago y vigencia ---------- */
+  var MODOS_RESERVA = [["", "Sin reserva (paga todo de una vez)"], ["pct", "Un porcentaje del total"], ["viajero", "Un monto por viajero"], ["monto", "Un monto fijo"]];
+  function modoReserva(p) {
+    if (p.reserva_modo != null) return p.reserva_modo;
+    return +p.anticipo_pct > 0 ? "pct" : +p.anticipo_viajero > 0 ? "viajero" : +p.anticipo_monto > 0 ? "monto" : "";
+  }
+  function pintarPago() {
+    var b = document.getElementById("b-pago");
+    if (!b) return;
+    var d = actual.datos, p = d.pago = d.pago || {}, m = d.precios.moneda, modo = modoReserva(p);
+    p.reserva_modo = modo;
+    var sim = m === "GTQ" ? "Q" : "$";
+    var chips = function (attr, lista, actualV) {
+      return '<div class="chips-rapidos">' + lista.map(function (c) {
+        var on = actualV != null && String(actualV) === String(c[0]);
+        return '<button type="button" class="mini' + (on ? " mini--activo" : "") + '" ' + attr + '="' + c[0] + '"' + (on ? ' aria-pressed="true"' : "") + ">" + c[1] + "</button>";
+      }).join("") + "</div>";
+    };
+    var valorReserva = modo === "pct" ? campo("Porcentaje del total", "datos.pago.anticipo_pct", { tipo: "number", num: true, ph: "30", extra: ' min="1" max="99" step="1"' }) + chips("data-reserva-valor", [[20, "20 %"], [30, "30 %"], [50, "50 %"]], p.anticipo_pct)
+      : modo === "viajero" ? campo("Por viajero (" + m + ")", "datos.pago.anticipo_viajero", { tipo: "number", num: true, ph: "200" }) + chips("data-reserva-valor", [[100, sim + "100"], [200, sim + "200"], [300, sim + "300"]], p.anticipo_viajero)
+      : modo === "monto" ? campo("Monto (" + m + ")", "datos.pago.anticipo_monto", { tipo: "number", num: true, ph: "Ej: 1000" }) : "";
+    b.innerHTML = "<h2>Pago y vigencia</h2>" +
+      '<div class="pago-rapido">' +
+        '<div class="pago-rapido__bloque"><h3>Para reservar</h3>' +
+          campo("Cuánto paga tu cliente para reservar", "datos.pago.reserva_modo", { tipo: "select", opciones: MODOS_RESERVA, sinEtiqueta: true }) + valorReserva +
+          '<p class="ayuda">En Travel Cuotas es el primer pago. El % y el monto por viajero se ajustan solos si cambia el precio.</p></div>' +
+        '<div class="pago-rapido__bloque"><h3>Fecha límite de pago</h3>' +
+          campo("Fecha límite de pago", "datos.pago.fecha_limite", { tipo: "date", sinEtiqueta: true }) +
+          chips("data-limite-dias", [[15, "15 días antes de salir"], [30, "30 días antes"], [45, "45 días antes"]], p.limite_dias) +
+          '<p class="ayuda" data-limite-ayuda>' + (+p.limite_dias > 0 ? "Se mueve sola si cambias la fecha de salida (" + p.limite_dias + " días antes)." : "Elige un atajo o pon la fecha a mano.") + "</p></div>" +
+        '<div class="pago-rapido__bloque"><h3>Precio válido hasta</h3>' +
+          campo("Precio válido hasta", "datos.pago.vigencia", { tipo: "date", sinEtiqueta: true }) +
+          chips("data-vigencia-dias", [[3, "3 días"], [7, "7 días"], [15, "15 días"], ["limite", "Hasta la fecha límite"]]) +
+          '<p class="ayuda">Después, la cotización muestra que venció y ya no se puede aceptar en línea.</p></div>' +
+      "</div>" +
+      '<div class="pago-resumen" data-pago-resumen></div>' +
+      '<div class="rejilla">' +
+        campo("Información para pagar en efectivo o transferencia", "datos.pago.formas", { tipo: "textarea", filas: 3, ph: "Ej: Transferencia o depósito a Banco X, cuenta monetaria…", clase: "ancho-3" }) +
+        campo("Términos y condiciones", "datos.pago.condiciones", { tipo: "textarea", filas: 7, clase: "ancho-3", ayuda: "Uno por línea. El cliente los ve en una sección desplegable. Los de cada cotización nueva salen de tus Ajustes de pago." }) +
+      "</div>";
+    refrescarResumenPago();
+  }
+  /* Resumen en vivo: precio, reserva, saldo pendiente y fechas, con avisos si algo no cuadra */
+  function refrescarResumenPago() {
+    var box = raiz.querySelector("[data-pago-resumen]");
+    if (!box || !actual || actual._ajustes) return;
+    var d = actual.datos, p = d.pago || {}, m = d.precios.moneda, hoy = TE.hoyISO();
+    var base = TE.preciosPorForma(d).base || 0;
+    var din = function (n) { return esc(TE.dinero(n, m)); };
+    if (!base) { box.innerHTML = '<p class="ayuda">Cuando tengas el precio, aquí ves cuánto paga tu cliente para reservar y cuánto queda pendiente.</p>'; return; }
+    var reserva = TE.montoReserva(d, base), saldo = Math.max(0, base - reserva);
+    var dias = function (iso) { var n = TE.noches(hoy, iso); return iso < hoy ? -TE.noches(iso, hoy) : n; };
+    var filas = [
+      ["Precio en efectivo o transferencia", din(base) + (TE.opcionesValidas(d).length > 1 ? " <small>opción A</small>" : "")],
+      ["Para reservar", reserva ? din(reserva) + (modoReserva(p) === "pct" ? " <small>" + (+p.anticipo_pct) + " %</small>" : modoReserva(p) === "viajero" ? " <small>" + din(+p.anticipo_viajero) + " × " + (TE.viajeros(d) || 1) + "</small>" : "") : "<small>Sin reserva: paga el total</small>"],
+      ["Saldo pendiente", "<b>" + din(reserva ? saldo : base) + "</b>" + (p.fecha_limite ? " <small>a más tardar el " + esc(TE.fechaLarga(p.fecha_limite)) + "</small>" : "")],
+      ["Precio válido", p.vigencia ? esc(TE.fechaLarga(p.vigencia)) + " <small>" + (dias(p.vigencia) < 0 ? "ya venció" : dias(p.vigencia) === 0 ? "vence hoy" : "quedan " + dias(p.vigencia) + " días") + "</small>" : "<small>Sin fecha</small>"]
+    ];
+    var avisos = [];
+    if (+p.anticipo_monto > 0 && +p.anticipo_monto >= base) avisos.push("El monto para reservar es igual o mayor que el precio: tu cliente no verá reserva.");
+    if (p.fecha_limite && d.salida && p.fecha_limite > d.salida) avisos.push("La fecha límite de pago es después de la salida.");
+    if (p.fecha_limite && p.fecha_limite < hoy) avisos.push("La fecha límite de pago ya pasó.");
+    if (p.vigencia && p.vigencia < hoy) avisos.push("El precio ya venció: cambia la vigencia antes de enviarla.");
+    if (p.vigencia && p.fecha_limite && p.vigencia > p.fecha_limite) avisos.push("El precio sigue vigente después de la fecha límite de pago.");
+    if (!p.vigencia) avisos.push("Falta la fecha hasta la que vale el precio.");
+    box.innerHTML = '<dl class="pago-resumen__filas">' + filas.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>" +
+      (avisos.length ? '<ul class="pago-resumen__avisos">' + avisos.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>" : "");
+  }
+
+  function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
+
+  /* Si escribiste una ciudad ("cancun") en vez del código, al salir del campo se pone el código */
+  function normalizarIATA(el) {
+    var v = String(el.value || "").trim().toUpperCase();
+    if (!v) return;
+    if (!(/^[A-Z]{3}$/.test(v) && TE.infoIATA(v))) {
+      var hallado = TE.buscarAeropuertos(v, 1)[0];
+      if (!hallado) return;
+      v = hallado.codigo;
+    }
+    el.value = v;
+    asignar(actual, el.getAttribute("data-ruta"), v);
+    var ay = el.closest(".campo").querySelector(".ayuda"); if (ay) ay.innerHTML = infoAeropuerto(v);
+    // El primer destino que pongas llena "Destino" si estaba vacío
+    var d = actual.datos;
+    if (!String(d.destino || "").trim() && /^datos\.vuelos\.0\.destino$/.test(el.getAttribute("data-ruta"))) {
+      var a = TE.infoIATA(v);
+      d.destino = a.ciudad + (a.paisNombre ? ", " + a.paisNombre : "");
+      var cd = raiz.querySelector('[data-ruta="datos.destino"]'); if (cd) cd.value = d.destino;
+      toast("Puse " + d.destino + " como destino del viaje.");
+    }
+    sucio = true;
+  }
+
+  /* Plan de pagos al confirmar el viaje: reserva + saldo (o un solo pago), si aún no hay */
+  function planAutomatico(d) {
+    var it = d.interno = d.interno || {};
+    if ((it.plan || []).length || TE.esGrupo(d)) return false;
+    var total = +it.total_acordado > 0 ? +it.total_acordado : TE.totales(d).total;
+    if (!total) return false;
+    it.plan = TE.generarPlanMonto(d, total, TE.montoReserva(d, total) ? "reserva" : "unico");
+    return it.plan.length > 0;
+  }
+
+  /* Calculadora: una línea de costo por cada vuelo, hotel, traslado y tour de la cotización */
+  function cargarCostos() {
+    var d = actual.datos, it = d.interno, n = TE.viajeros(d) || 1, ya = {}, nuevos = [];
+    (it.costos || []).forEach(function (l) { ya[norm(l.concepto)] = 1; });
+    var poner = function (l) { if (!ya[norm(l.concepto)]) { ya[norm(l.concepto)] = 1; nuevos.push(Object.assign({ proveedor: "", cantidad: 1, unitario: "", factura: "pendiente", factura_no: "" }, l)); } };
+    var vuelos = (d.vuelos || []).filter(function (v) { return v.origen && v.destino; });
+    if (vuelos.length) {
+      var ruta = [String(vuelos[0].origen).toUpperCase()];
+      vuelos.forEach(function (v) { var o = String(v.origen).toUpperCase(), de = String(v.destino).toUpperCase(); if (o !== ruta[ruta.length - 1]) ruta.push(o); ruta.push(de); });
+      var aerolineas = vuelos.map(function (v) { return v.aerolinea; }).filter(function (a, i, arr) { return a && arr.indexOf(a) === i; });
+      poner({ proveedor: aerolineas.join(" / "), concepto: "Boletos aéreos " + ruta.join("–"), cantidad: n });
+    }
+    (d.hoteles || []).filter(function (h) { return h.nombre; }).forEach(function (h) {
+      var no = TE.noches(h.entrada, h.salida);
+      poner({ concepto: "Hospedaje " + h.nombre + (no ? " (" + no + (no === 1 ? " noche" : " noches") + ")" : "") + (h.opcion ? " · opción " + h.opcion : "") });
+    });
+    (d.traslados || []).filter(function (t) { return t.trayecto; }).forEach(function (t) { poner({ concepto: "Traslado: " + t.trayecto }); });
+    (d.tours || []).filter(function (t) { return t.nombre; }).forEach(function (t) {
+      var b = toursBiblio.filter(function (x) { return x.id === t.biblioteca_id; })[0];
+      var usar = b && +b.costo > 0 && (b.moneda || d.precios.moneda) === d.precios.moneda;
+      poner({ proveedor: usar ? b.proveedor || "" : "", concepto: "Tour: " + t.nombre, cantidad: n, unitario: usar ? +b.costo : "" });
+    });
+    if (!nuevos.length) { toast(vuelos.length || (d.hoteles || []).length ? "Ya están todos en tu calculadora." : "Primero agrega vuelos, hoteles, traslados o tours."); return; }
+    it.costos = (it.costos || []).concat(nuevos);
+    sucio = true; pintarPrecio(); marcarCambios();
+    var vacio = Array.prototype.filter.call(raiz.querySelectorAll('#b-precio [data-ruta$=".unitario"]'), function (x) { return /costos/.test(x.dataset.ruta) && !x.value; })[0];
+    if (vacio) vacio.focus();
+    toast("Agregué " + nuevos.length + (nuevos.length === 1 ? " costo" : " costos") + ". Solo pon cuánto te cobra cada proveedor.");
+  }
+
+  /* ---------- Mis tours: guardarlos y jalarlos a cualquier cotización ---------- */
+  function diaLibreParaTour(d) {
+    if (!d.salida || !d.regreso) return "";
+    var n = TE.noches(d.salida, d.regreso);
+    for (var k = 1; k < n; k++) {
+      var f = TE.sumarDias(d.salida, k);
+      if (!(d.tours || []).some(function (t) { return t.fecha === f; }) && !(d.vuelos || []).some(function (v) { return v.fecha === f; })) return f;
+    }
+    return "";
+  }
+  function toursParaElegir() {
+    var d = actual.datos, dest = norm(TE.ciudadViaje(d)), out = [], vistos = {};
+    toursBiblio.forEach(function (t) {
+      vistos[norm(t.nombre)] = 1;
+      out.push({ t: t, guardado: true, mismo: !!(dest && norm(t.destino).indexOf(dest) >= 0) });
+    });
+    (cache || []).forEach(function (q) {
+      if (!q.datos || q.id === actual.id) return;
+      var qd = q.datos, mismo = !!(dest && norm(TE.ciudadViaje(qd)) === dest);
+      (qd.tours || []).forEach(function (t) {
+        if (!t.nombre || vistos[norm(t.nombre)]) return;
+        vistos[norm(t.nombre)] = 1;
+        out.push({ t: Object.assign({ destino: TE.ciudadViaje(qd) }, t), de: q.titulo, mismo: mismo });
+      });
+    });
+    return out.sort(function (a, b) { return (b.mismo - a.mismo) || (b.guardado ? 1 : 0) - (a.guardado ? 1 : 0) || String(a.t.nombre).localeCompare(String(b.t.nombre)); });
+  }
+  function agregarTour(t, bibId) {
+    var d = actual.datos, extra = "";
+    d.tours.push({ nombre: t.nombre || "", fecha: diaLibreParaTour(d), duracion: t.duracion || "", detalle: t.detalle || "", fotos: (t.fotos || []).slice(), biblioteca_id: bibId || "" });
+    if (TE.esCalculadora(d) && +t.costo > 0 && (t.moneda || d.precios.moneda) === d.precios.moneda) {
+      d.interno.costos.push({ proveedor: t.proveedor || "", concepto: "Tour: " + t.nombre, cantidad: TE.viajeros(d) || 1, unitario: +t.costo, factura: "pendiente", factura_no: "" });
+      extra = " y su costo en tu calculadora";
+      pintarPrecio();
+    }
+    sucio = true; pintarTours(); if (d.itinerario.length) pintarItinerario(); marcarCambios();
+    return extra;
+  }
+  function abrirBiblioteca() {
+    if (!TE.panelVistas || !TE.panelVistas.hoja) return;
+    var lista = toursParaElegir();
+    var dest = TE.ciudadViaje(actual.datos);
+    var cuerpo = (lista.length
+      ? '<label class="buscar buscar--hoja">' + I.buscar + '<input type="search" data-biblio-buscar placeholder="Buscar por nombre o destino" aria-label="Buscar tour"></label>' +
+        '<ul class="biblio">' + lista.map(function (x, k) {
+          var t = x.t, foto = (t.fotos || [])[0];
+          return '<li class="biblio__item" data-biblio-txt="' + esc(norm([t.nombre, t.destino, t.detalle].join(" "))) + '">' +
+            (foto ? '<img src="' + esc(foto) + '" alt="" loading="lazy">' : '<span class="biblio__sin" aria-hidden="true">' + I.libro + "</span>") +
+            '<div class="biblio__txt"><strong>' + esc(t.nombre) + "</strong>" +
+              "<small>" + esc([t.destino, t.duracion, x.guardado ? (+t.costo > 0 ? "costo " + TE.dinero(+t.costo, t.moneda || actual.datos.precios.moneda) + " c/u" : "") : "de " + (x.de || "otra cotización")].filter(Boolean).join(" · ")) + "</small>" +
+              (t.detalle ? "<p>" + esc(String(t.detalle).slice(0, 110)) + (String(t.detalle).length > 110 ? "…" : "") + "</p>" : "") + "</div>" +
+            '<div class="biblio__acc"><button type="button" class="mini" data-hoja-accion="agregar|' + k + '">Agregar</button>' +
+              (x.guardado ? '<button type="button" class="mini mini--quitar" data-hoja-accion="quitar|' + k + '">Quitar</button>' : '<span class="biblio__etq">ya cotizado</span>') + "</div></li>";
+        }).join("") + "</ul>" +
+        '<p class="ayuda" data-biblio-nada hidden>Ningún tour coincide.</p>'
+      : '<p class="ayuda">Aún no tienes tours guardados. En cada tour de tus cotizaciones tienes el botón <b>Guardar en mis tours</b>: lo que guardes aparece aquí para jalarlo con un clic.</p>');
+    TE.panelVistas.hoja({
+      titulo: "Mis tours" + (dest ? " · " + dest + " primero" : ""), ok: "Listo", cuerpo: cuerpo,
+      alGuardar: function () { return true; },
+      alAbrir: function (form) {
+        var b = form.querySelector("[data-biblio-buscar]");
+        if (b) b.addEventListener("input", function () {
+          var q = norm(b.value), hay = 0;
+          form.querySelectorAll("[data-biblio-txt]").forEach(function (li) { var ok = !q || li.getAttribute("data-biblio-txt").indexOf(q) >= 0; li.hidden = !ok; if (ok) hay++; });
+          form.querySelector("[data-biblio-nada]").hidden = !!hay;
+        });
+      },
+      alAccion: async function (acc, form, btn) {
+        var partes = acc.split("|"), x = lista[+partes[1]];
+        if (!x) return;
+        if (partes[0] === "agregar") {
+          var extra = agregarTour(x.t, x.guardado ? x.t.id : "");
+          btn.textContent = "Agregado ✓"; btn.disabled = true;
+          toast("Agregué “" + x.t.nombre + "”" + extra + ".");
+        }
+        if (partes[0] === "quitar") {
+          if (btn.getAttribute("data-seguro") !== "1") { btn.setAttribute("data-seguro", "1"); btn.textContent = "¿Seguro?"; return; }
+          try {
+            await TE.db.reg.eliminar("tours", x.t.id);
+            toursBiblio = toursBiblio.filter(function (b) { return b.id !== x.t.id; });
+            btn.closest("li").remove();
+            toast("Quitado de tus tours. Las cotizaciones que lo usan no cambian.");
+          } catch (err) { toast(err.message || "No se pudo quitar.", "error"); }
+        }
+      }
+    });
+  }
+  async function guardarEnBiblioteca(i) {
+    var d = actual.datos, x = d.tours[i];
+    if (!x || !String(x.nombre || "").trim()) { toast("Ponle nombre al tour antes de guardarlo.", "error"); return; }
+    var previo = toursBiblio.filter(function (b) { return b.id === x.biblioteca_id; })[0];
+    var linea = ((d.interno || {}).costos || []).filter(function (l) { return norm(l.concepto).indexOf(norm(x.nombre)) >= 0 && +l.unitario > 0; })[0];
+    var obj = Object.assign({}, previo || {}, {
+      nombre: x.nombre.trim(), destino: TE.ciudadViaje(d) || (previo && previo.destino) || "", duracion: x.duracion || "", detalle: x.detalle || "", fotos: (x.fotos || []).slice()
+    });
+    if (linea) { obj.proveedor = linea.proveedor || ""; obj.costo = +linea.unitario; obj.moneda = d.precios.moneda; }
+    try {
+      var g = await TE.db.reg.guardar("tours", obj);
+      x.biblioteca_id = g.id;
+      toursBiblio = [g].concat(toursBiblio.filter(function (b) { return b.id !== g.id; }));
+      sucio = true; pintarTours(); marcarCambios();
+      toast((previo ? "Actualicé “" : "Guardé “") + g.nombre + "” en tus tours" + (linea ? ", con su proveedor y costo" : "") + ". Lo encuentras en “Agregar de mis tours”.");
+    } catch (err) { console.error(err); toast(err.message || "No se pudo guardar el tour.", "error"); }
+  }
+
+  /* ---------- Mi viaje: link para el cliente que ya compró ---------- */
+  function pintarViaje() {
+    var b = document.getElementById("b-viaje");
+    if (!b || !actual || actual._ajustes) return;
+    var d = actual.datos, v = (d.interno || {}).viaje || {};
+    var codigo = function (c) { return String(c || "").toUpperCase(); };
+    if (!v.activo) {
+      b.innerHTML = "<h2>Mi viaje</h2>" +
+        '<div class="llenar"><div><strong>' + (v.token ? "El link de Mi viaje está desactivado" : "Crea el link de su viaje") + "</strong>" +
+          "<span>Un link distinto al de la cotización, para cuando ya compró: sus vuelos con código de reserva, hotel, traslados, tours, itinerario, lo que lleva pagado, documentos y a quién llamar. Tú decides qué códigos y documentos pones." +
+          (actual.estado === "aceptada" ? "" : " Normalmente se crea cuando la cotización ya está Aceptada.") + "</span></div>" +
+          '<button type="button" class="boton boton--principal boton--chico" data-viaje-activar>' + (v.token ? "Activar de nuevo" : "Crear link de Mi viaje") + "</button></div>";
+      return;
+    }
+    var r = function (lista, i) { return "datos." + lista + "." + i + "."; };
+    var vuelos = (d.vuelos || []).map(function (x, i) {
+      return x.origen || x.destino ? '<div class="reserva"><p class="reserva__tit">' + esc(codigo(x.origen) + " → " + codigo(x.destino)) + "<small>" + esc([x.aerolinea, x.vuelo, x.fecha ? TE.fecha(x.fecha, true) : ""].filter(Boolean).join(" · ")) + "</small></p>" +
+        '<div class="rejilla">' + campo("Código de reserva (localizador)", r("vuelos", i) + "localizador", { ph: "Ej: ABC123", extra: ' class="mayus" maxlength="12"',
+          ayuda: i === 0 && (d.vuelos || []).length > 1 ? '<button type="button" class="boton-texto" data-viaje-mismo-pnr>Usar este código en todos los vuelos</button>' : "" }) +
+        campo("Asientos (opcional)", r("vuelos", i) + "asientos", { ph: "Ej: 14A, 14B", clase: "ancho-2" }) + "</div></div>" : "";
+    }).join("");
+    var hoteles = (d.hoteles || []).map(function (x, i) {
+      return x.nombre ? '<div class="reserva"><p class="reserva__tit">' + esc(x.nombre) + (x.opcion ? " <small>opción " + esc(x.opcion) + "</small>" : "") + "<small>" + esc([x.entrada ? TE.fecha(x.entrada) : "", x.salida ? TE.fecha(x.salida) : ""].filter(Boolean).join(" – ")) + "</small></p>" +
+        '<div class="rejilla">' + campo("No. de confirmación", r("hoteles", i) + "confirmacion", { ph: "Ej: 84512367" }) +
+        campo("Dirección", r("hoteles", i) + "direccion", { ph: "Para abrirla en el mapa" }) + campo("Teléfono del hotel", r("hoteles", i) + "telefono", { tipo: "tel" }) + "</div></div>" : "";
+    }).join("");
+    var traslados = (d.traslados || []).map(function (x, i) {
+      return x.trayecto ? '<div class="reserva"><p class="reserva__tit">' + esc(x.trayecto) + "<small>" + esc([x.fecha ? TE.fecha(x.fecha) : "", x.hora].filter(Boolean).join(" · ")) + "</small></p>" +
+        '<div class="rejilla">' + campo("Empresa o contacto", r("traslados", i) + "contacto", { ph: "Quién lo recoge", clase: "ancho-2" }) + campo("Teléfono", r("traslados", i) + "telefono", { tipo: "tel" }) + "</div></div>" : "";
+    }).join("");
+    var tours = (d.tours || []).map(function (x, i) {
+      return x.nombre ? '<div class="reserva"><p class="reserva__tit">' + esc(x.nombre) + "<small>" + esc(x.fecha ? TE.fecha(x.fecha, true) : "") + "</small></p>" +
+        '<div class="rejilla">' + campo("Punto de encuentro y hora", r("tours", i) + "encuentro", { ph: "Ej: Lobby del hotel a las 7:00", clase: "ancho-2" }) + campo("Teléfono del operador", r("tours", i) + "telefono", { tipo: "tel" }) + "</div></div>" : "";
+    }).join("");
+    var docs = (v.documentos || []);
+    var link = v.token ? TE.linkViaje(v.token) : "";
+    b.innerHTML = "<h2>Mi viaje</h2>" +
+      '<div class="viaje-link"><div class="viaje-link__txt"><strong>Link de Mi viaje</strong><span>' + esc(link) + "</span>" +
+        '<small>Al guardar, tu cliente ve los cambios en ese link. Está separado del link de la cotización.</small></div>' +
+        '<div class="botones-fila"><button type="button" class="boton boton--principal boton--chico" data-viaje-wa>' + I.wa + "<span>Enviar por WhatsApp</span></button>" +
+          '<button type="button" class="boton boton--borde boton--chico" data-viaje-copiar>' + I.link + "<span>Copiar</span></button>" +
+          '<button type="button" class="boton boton--borde boton--chico" data-viaje-abrir>' + I.abrir + "<span>Ver como cliente</span></button>" +
+          '<button type="button" class="boton-texto" data-viaje-desactivar>Desactivar</button></div></div>' +
+      '<div class="llenar"><div><strong>Guía de ' + esc(TE.ciudadViaje(d) || "su destino") + "</strong>" +
+        "<span>Recomendaciones (imperdibles, spots para fotos, qué probar), dinero y tarjetas, qué ropa llevar, su maleta y tips. Se llena sola al crear el link; este botón completa lo que esté vacío y suma recomendaciones nuevas. Revisa todo antes de enviarlo.</span></div>" +
+        '<button type="button" class="boton boton--principal boton--chico" data-viaje-guia>Llenar guía</button></div>' +
+      (vuelos ? '<h3 class="interno__titulo">Vuelos <small>El localizador sale en grande para que lo copie</small></h3>' + vuelos : "") +
+      (hoteles ? '<h3 class="interno__titulo">Hospedaje</h3>' + hoteles : "") +
+      (traslados ? '<h3 class="interno__titulo">Traslados</h3>' + traslados : "") +
+      (tours ? '<h3 class="interno__titulo">Tours</h3>' + tours : "") +
+      (vuelos || hoteles || traslados || tours ? "" : '<p class="ayuda">Agrega vuelos, hotel, traslados o tours en sus secciones y aquí les pones sus códigos de reserva.</p>') +
+      '<h3 class="interno__titulo">Asistencia de viaje <small>Opcional</small></h3>' +
+      '<div class="rejilla">' + campo("Empresa", "datos.interno.viaje.asistencia.empresa", { ph: "Ej: Assist Card" }) +
+        campo("Teléfono de emergencia", "datos.interno.viaje.asistencia.telefono", { tipo: "tel" }) + campo("No. de póliza o voucher", "datos.interno.viaje.asistencia.poliza") + "</div>" +
+      '<h3 class="interno__titulo">Contactos de emergencia <small>Proveedores a los que tu cliente puede llamar si algo pasa</small></h3>' +
+      filasLista("contactos", (v.contactos || []).map(function (x, i) {
+        var rr = "datos.interno.viaje.contactos." + i + ".";
+        return '<div class="op-fila op-fila--contacto">' + campo("Nombre", rr + "nombre", { ph: "Ej: Traslados del Caribe" }) + campo("Para qué", rr + "servicio", { ph: "Ej: Traslados" }) +
+          campo("Teléfono o WhatsApp", rr + "telefono", { tipo: "tel" }) + campo("Nota (opcional)", rr + "nota", { ph: "Ej: Atienden 24 horas" }) +
+          '<button type="button" class="mini mini--quitar" data-quitar="contactos" data-i="' + i + '" aria-label="Quitar contacto ' + (i + 1) + '">Quitar</button></div>';
+      })) +
+      '<div class="botones-fila"><button type="button" class="boton boton--borde boton--chico" data-agregar="contactos">Agregar contacto</button>' +
+        '<button type="button" class="boton boton--borde boton--chico" data-viaje-provs>Traer de mis proveedores</button></div>' +
+      '<h3 class="interno__titulo">Recomendaciones en destino <small>Imperdibles, spots para fotos, qué probar, restaurantes, compras y tours opcionales</small></h3>' +
+      filasLista("sugerencias", (v.sugerencias || []).map(function (x, i) {
+        var rr = "datos.interno.viaje.sugerencias." + i + ".";
+        if (!x.categoria) x.categoria = "imperdible";
+        return '<div class="op-fila op-fila--sug">' + campo("Tipo", rr + "categoria", { tipo: "select", opciones: TE.CATEGORIAS_SUG }) + campo("Qué", rr + "titulo", { ph: "Ej: Cenote Ik Kil" }) +
+          campo("Por qué te lo recomendamos", rr + "texto") + campo("Link (opcional)", rr + "link", { ph: "Google Maps, Instagram…" }) +
+          '<button type="button" class="mini mini--quitar" data-quitar="sugerencias" data-i="' + i + '" aria-label="Quitar recomendación ' + (i + 1) + '">Quitar</button></div>';
+      })) +
+      '<div class="botones-fila"><button type="button" class="boton boton--borde boton--chico" data-agregar="sugerencias">Agregar recomendación</button></div>' +
+      '<p class="ayuda">Para restaurantes, agrega los que tú conoces con su link de Google Maps: así tu cliente llega directo.</p>' +
+      '<h3 class="interno__titulo">Guía práctica <small>Una cosa por línea</small></h3>' +
+      '<div class="rejilla">' +
+        campo("Dinero y tarjetas", "datos.interno.viaje.dinero", { tipo: "textarea", filas: 5, clase: "ancho-15" }) +
+        campo("Qué ropa llevar", "datos.interno.viaje.ropa", { tipo: "textarea", filas: 5, clase: "ancho-15" }) +
+        campo("Su maleta (la puede ir marcando)", "datos.interno.viaje.maleta", { tipo: "textarea", filas: 6, clase: "ancho-15" }) +
+        campo("Tips: enchufes, emergencias, propinas…", "datos.interno.viaje.tips", { tipo: "textarea", filas: 6, clase: "ancho-15" }) +
+      "</div>" +
+      '<h3 class="interno__titulo">Clima</h3>' +
+      campo("Mostrarle el pronóstico del clima en su destino" + (climaLugar() ? " (" + esc(climaLugar()) + ")" : ""), "datos.interno.viaje.mostrar_clima", { tipo: "check" }) +
+      '<p class="ayuda">El pronóstico se actualiza solo y aparece unos 10 días antes de la salida y durante el viaje. Datos de MET Norway.</p>' +
+      '<div class="rejilla">' + campo("Qué clima esperar (opcional)", "datos.interno.viaje.clima", { tipo: "textarea", filas: 2, clase: "ancho-3", ph: "Ej: Calor y humedad, con lluvias cortas por la tarde. Lleva ropa ligera, bloqueador y repelente." }) + "</div>" +
+      '<h3 class="interno__titulo">Documentos <small>Vouchers, boletos o seguro: pega el link (Google Drive, Dropbox…) con permiso para verlo</small></h3>' +
+      filasLista("documentos", docs.map(function (x, i) {
+        var rr = "datos.interno.viaje.documentos." + i + ".";
+        return '<div class="op-fila op-fila--doc">' + campo("Nombre", rr + "nombre", { ph: "Ej: Voucher del hotel" }) + campo("Link (https://…)", rr + "url", { ph: "https://drive.google.com/…" }) +
+          '<button type="button" class="mini mini--quitar" data-quitar="documentos" data-i="' + i + '" aria-label="Quitar documento ' + (i + 1) + '">Quitar</button></div>';
+      })) +
+      '<div class="botones-fila"><button type="button" class="boton boton--borde boton--chico" data-agregar="documentos">Agregar documento</button></div>' +
+      '<h3 class="interno__titulo">Para tu cliente</h3>' +
+      '<div class="rejilla">' +
+        campo("Antes de viajar (una cosa por línea, la puede ir marcando)", "datos.interno.viaje.antes", { tipo: "textarea", filas: 6, clase: "ancho-15" }) +
+        campo("Mensaje de bienvenida", "datos.interno.viaje.mensaje", { tipo: "textarea", filas: 6, clase: "ancho-15", ph: "Ej: ¡Todo listo para tu viaje! Cualquier cosa, escríbenos." }) +
+      "</div>" +
+      campo("Mostrarle lo que lleva pagado, su saldo y su próximo pago", "datos.interno.viaje.mostrar_pagos", { tipo: "check" }) +
+      (TE.esGrupo(d) ? '<p class="ayuda">En viajes de grupo no se muestran pagos: el link lo comparten todos los participantes.</p>' : "");
+  }
+
+  /* Llena la guía del destino: solo lo vacío y las recomendaciones que falten */
+  function llenarGuia(v, callado) {
+    if (!TE.guiaDestino) return "";
+    var d = actual.datos, g = TE.guiaDestino(d, TE.paisIATA(codigoDestino())), hecho = [];
+    [["dinero", "dinero y tarjetas"], ["ropa", "ropa"], ["maleta", "maleta"], ["tips", "tips"]].forEach(function (k) {
+      if (!TE.lineasTexto(v[k[0]]).length && g[k[0]].length) { v[k[0]] = g[k[0]].join("\n"); hecho.push(k[1]); }
+    });
+    v.sugerencias = v.sugerencias || [];
+    var ya = {}; (d.itinerario || []).concat(v.sugerencias).forEach(function (x) { if (x.titulo) ya[norm(x.titulo)] = 1; });
+    var nuevas = TE.recomendacionesDelViaje(d).filter(function (x) { return !ya[norm(x.titulo)]; });
+    nuevas.forEach(function (x) { v.sugerencias.push({ categoria: x.categoria, titulo: x.titulo, texto: x.texto, link: "" }); });
+    if (nuevas.length) hecho.unshift(nuevas.length + " recomendaciones");
+    return hecho.join(", ");
+  }
+  function codigoDestino() {
+    var d = actual.datos, c = TE.iataDeDestino(d.destino);
+    if (!c) { var ida = (d.vuelos || []).filter(function (x) { return x.destino && (!d.regreso || !x.fecha || x.fecha < d.regreso); }); c = ida.length ? String(ida[ida.length - 1].destino).toUpperCase() : ""; }
+    return c;
+  }
+  function nombrePaisViaje() { var c = codigoDestino(); return c ? TE.nombrePais(TE.paisIATA(c)) : ""; }
+  function climaLugar() { var a = TE.infoIATA(codigoDestino()); return a && a.lat != null ? a.ciudad : ""; }
+
+  /* ---------- Ideas para cada día del itinerario ---------- */
+  function ideasParaDia(i) {
+    var d = actual.datos, ciudad = TE.ciudadViaje(d) || "tu destino", dest = norm(TE.ciudadViaje(d)), grupos = [], vistos = {};
+    var poner = function (lista, titulo, detalle, sub, extra) {
+      var k = norm(titulo) + "|" + norm(detalle);
+      if (!titulo || vistos[k]) return;
+      vistos[k] = 1;
+      lista.push(Object.assign({ titulo: titulo, detalle: detalle || "", sub: sub || "" }, extra || {}));
+    };
+    var s = d.salida && TE.sugerirDia(d, i);
+    if (s && s.titulo) { var g0 = []; poner(g0, s.titulo, s.detalle, "Con tus vuelos, hotel, traslados y tours"); grupos.push(["Según tu cotización", g0]); }
+    var g1 = [];
+    diasBiblio.slice().sort(function (a, b) { return (norm(b.destino) === dest) - (norm(a.destino) === dest); })
+      .forEach(function (x) { poner(g1, x.titulo, x.detalle, x.destino || "", { id: x.id, guardado: true }); });
+    if (g1.length) grupos.push(["Mis días guardados", g1]);
+    var g2 = [];
+    if (dest) (cache || []).forEach(function (q) {
+      if (!q.datos || q.id === actual.id || norm(TE.ciudadViaje(q.datos)) !== dest) return;
+      (q.datos.itinerario || []).forEach(function (x) { if (x.detalle) poner(g2, x.titulo, x.detalle, "de " + (q.titulo || "otra cotización")); });
+    });
+    if (g2.length) grupos.push(["De otros viajes a " + TE.ciudadViaje(d), g2]);
+    var g3 = [];
+    TE.ideasDelViaje(d).forEach(function (x) { poner(g3, x[0], x[1]); });
+    if (g3.length) grupos.push(["Ideas para " + (TE.ciudadViaje(d) || "tu destino"), g3]);
+    var g4 = [];
+    TE.IDEAS_GENERALES.forEach(function (x) { poner(g4, x[0], x[1].replace(/\{ciudad\}/g, ciudad)); });
+    grupos.push(["Para cualquier destino", g4]);
+    return grupos;
+  }
+  function abrirIdeas(i) {
+    if (!TE.panelVistas || !TE.panelVistas.hoja) return;
+    var d = actual.datos, dia = d.itinerario[i];
+    if (!dia) return;
+    var grupos = ideasParaDia(i), todas = [];
+    var tiene = String(dia.titulo || "").trim() || String(dia.detalle || "").trim();
+    var cuerpo = '<p class="hoja__ctx">' + (d.salida ? TE.fecha(TE.sumarDias(d.salida, i), true) + ". " : "") +
+        (tiene ? "<b>Usar</b> reemplaza lo que tiene el día; <b>Sumar</b> lo agrega al final del detalle." : "Elige una idea y la ajustas después.") + "</p>" +
+      '<label class="buscar buscar--hoja">' + I.buscar + '<input type="search" data-biblio-buscar placeholder="Buscar idea" aria-label="Buscar idea"></label>' +
+      grupos.map(function (g) {
+        return '<section class="ideas"><h3>' + esc(g[0]) + "</h3><ul class=\"biblio\">" + g[1].map(function (x) {
+          var k = todas.push(x) - 1;
+          return '<li class="biblio__item biblio__item--idea" data-biblio-txt="' + esc(norm(x.titulo + " " + x.detalle)) + '"><div class="biblio__txt"><strong>' + esc(x.titulo) + "</strong>" +
+            (x.sub ? "<small>" + esc(x.sub) + "</small>" : "") + (x.detalle ? "<p>" + esc(x.detalle) + "</p>" : "") + "</div>" +
+            '<div class="biblio__acc"><button type="button" class="mini" data-hoja-accion="usar|' + k + '">Usar</button>' +
+            (tiene ? '<button type="button" class="mini" data-hoja-accion="sumar|' + k + '">Sumar</button>' : "") +
+            (x.guardado ? '<button type="button" class="mini mini--quitar" data-hoja-accion="quitar|' + k + '">Quitar</button>' : "") + "</div></li>";
+        }).join("") + "</ul></section>";
+      }).join("") + '<p class="ayuda" data-biblio-nada hidden>Ninguna idea coincide.</p>';
+    TE.panelVistas.hoja({
+      titulo: "Ideas para el día " + (i + 1), ok: "Listo", cuerpo: cuerpo,
+      alGuardar: function () { return true; },
+      alAbrir: function (form) {
+        var b = form.querySelector("[data-biblio-buscar]");
+        b.addEventListener("input", function () {
+          var q = norm(b.value), hay = 0;
+          form.querySelectorAll("[data-biblio-txt]").forEach(function (li) { var ok = !q || li.getAttribute("data-biblio-txt").indexOf(q) >= 0; li.hidden = !ok; if (ok) hay++; });
+          form.querySelectorAll(".ideas").forEach(function (sec) { sec.hidden = !sec.querySelector("li:not([hidden])"); });
+          form.querySelector("[data-biblio-nada]").hidden = !!hay;
+        });
+      },
+      alAccion: async function (acc, form, btn) {
+        var p = acc.split("|"), x = todas[+p[1]];
+        if (!x) return;
+        if (p[0] === "quitar") {
+          if (btn.getAttribute("data-seguro") !== "1") { btn.setAttribute("data-seguro", "1"); btn.textContent = "¿Seguro?"; return; }
+          try { await TE.db.reg.eliminar("dias", x.id); diasBiblio = diasBiblio.filter(function (y) { return y.id !== x.id; }); btn.closest("li").remove(); toast("Quitado de tus días guardados."); }
+          catch (err) { toast(err.message || "No se pudo quitar.", "error"); }
+          return;
+        }
+        if (p[0] === "usar") { dia.titulo = x.titulo; dia.detalle = x.detalle; }
+        if (p[0] === "sumar") {
+          if (!String(dia.titulo || "").trim()) dia.titulo = x.titulo;
+          dia.detalle = [String(dia.detalle || "").trim(), x.detalle].filter(Boolean).join(" ");
+        }
+        sucio = true; TE.panelVistas.cerrarHoja(); pintarItinerario(); marcarCambios();
+        var campoT = raiz.querySelector('[data-ruta="datos.itinerario.' + i + '.detalle"]');
+        if (campoT) campoT.closest(".fila").scrollIntoView({ block: "center" });
+        toast(p[0] === "usar" ? "Listo, el día " + (i + 1) + " quedó con “" + x.titulo + "”." : "Lo sumé al detalle del día " + (i + 1) + ".");
+      }
+    });
+  }
+  async function guardarDia(i) {
+    var d = actual.datos, x = d.itinerario[i];
+    if (!x || !String(x.titulo || "").trim()) return;
+    var dest = TE.ciudadViaje(d);
+    var previo = diasBiblio.filter(function (y) { return norm(y.titulo) === norm(x.titulo) && norm(y.destino) === norm(dest); })[0];
+    try {
+      var g = await TE.db.reg.guardar("dias", Object.assign({}, previo || {}, { titulo: x.titulo.trim(), detalle: String(x.detalle || "").trim(), destino: dest }));
+      diasBiblio = [g].concat(diasBiblio.filter(function (y) { return y.id !== g.id; }));
+      toast((previo ? "Actualicé “" : "Guardé “") + g.titulo + "” en tus días. Lo encuentras en “Ideas para este día”.");
+    } catch (err) { console.error(err); toast(err.message || "No se pudo guardar el día.", "error"); }
   }
 
   /* Bandera de cada día: automática (según los vuelos) o elegida a mano */
@@ -1030,7 +1541,7 @@
         p.lineas.map(function (l, i) {
           var r = "datos.precios.lineas." + i + ".";
           return '<div class="linea">' +
-            campo("Concepto", r + "concepto", { ph: "Ej: Boletos aéreos" }) +
+            campo("Concepto", r + "concepto", { ph: "Ej: Boletos aéreos", sug: "concepto" }) +
             campo("Cantidad", r + "cantidad", { tipo: "number", num: true }) +
             campo("Precio unitario", r + "unitario", { tipo: "number", num: true }) +
             '<span class="linea__sub" data-sub="' + i + '">' + esc(TE.dinero((+l.cantidad || 0) * (+l.unitario || 0), p.moneda)) + "</span>" +
@@ -1118,7 +1629,7 @@
           var r = "datos.interno.costos." + i + ".";
           return '<div class="costo costo--' + esc(l.factura || "pendiente") + '">' +
             campo("Proveedor", r + "proveedor", { ph: "Ej: Copa Airlines", extra: ' list="dl-proveedores" autocomplete="off"' }) +
-            campo("Concepto", r + "concepto", { ph: "Ej: Boletos aéreos" }) +
+            campo("Concepto", r + "concepto", { ph: "Ej: Boletos aéreos", sug: "concepto" }) +
             campo("Cantidad", r + "cantidad", { tipo: "number", num: true }) +
             campo("Costo unitario", r + "unitario", { tipo: "number", num: true }) +
             campo("Factura", r + "factura", { tipo: "select", opciones: TE.ESTADOS_FACTURA_PROV }) +
@@ -1130,6 +1641,7 @@
         (it.costos.length ? "" : '<p class="ayuda">Aún no hay costos. Agrega uno por cada proveedor o servicio.</p>') +
       "</div>" +
       '<div class="botones-fila"><button type="button" class="boton boton--borde boton--chico" data-agregar="costos">Agregar costo</button>' +
+        '<button type="button" class="boton boton--borde boton--chico" data-cargar-costos>Cargar vuelos, hoteles, traslados y tours</button>' +
         '<span class="interno__suma">Costo base: <strong data-costo-total></strong></span></div>' +
       '<h3 class="interno__titulo">Rubros <small>Tu ganancia, tus gastos y los descuentos</small></h3>' +
       htmlRubros("datos.interno.rubros.", it.rubros, true) +
@@ -1376,6 +1888,20 @@
         '<div class="tab__cab"><div><h1>Ajustes de pago</h1><p class="tab__sub">Tus formas de pago, recargos, información para pagar y términos. Cada cotización nueva empieza con estos valores y en cada una los puedes cambiar. Las que ya enviaste no cambian.</p></div>' +
           '<button type="button" class="boton boton--principal tab__nueva" data-guardar-ajustes>Guardar ajustes</button></div>' +
         '<div class="ajustes-cuerpo" id="b-opciones"></div>' +
+        '<h2 class="tab__h2">Así empieza cada cotización nueva</h2>' +
+        '<div class="ajustes-cuerpo"><div class="interno">' +
+          '<p class="ayuda">Con esto “Pago y vigencia” ya viene lleno. En cada cotización lo puedes cambiar con un clic.</p>' +
+          '<div class="rejilla rejilla--4">' +
+            campo("Para reservar", "datos.opciones_pago.reserva_modo", { tipo: "select", opciones: MODOS_RESERVA, clase: "ancho-2" }) +
+            campo("Valor de la reserva", "datos.opciones_pago.reserva_valor", { tipo: "number", num: true, ph: "30", ayuda: "% del total, monto por viajero o monto fijo, según lo que elijas." }) +
+            campo("Fecha límite: días antes de salir", "datos.opciones_pago.limite_dias", { tipo: "number", num: true, ph: "30" }) +
+            campo("El precio vale (días)", "datos.opciones_pago.vigencia_dias", { tipo: "number", num: true, ph: "7", ayuda: "Desde el día que creas la cotización." }) +
+          "</div>" +
+          '<div class="rejilla">' +
+            campo("Siempre en “Incluye”", "datos.opciones_pago.incluye_siempre", { tipo: "textarea", filas: 4, clase: "ancho-15", ayuda: "Una por línea. Se suman a lo que sale de vuelos, hoteles, traslados y tours.", sug: "incluye", lineas: true }) +
+            campo("Siempre en “No incluye”", "datos.opciones_pago.no_incluye_siempre", { tipo: "textarea", filas: 4, clase: "ancho-15", ayuda: "Una por línea.", sug: "no_incluye", lineas: true }) +
+          "</div>" +
+        "</div></div>" +
         '<h2 class="tab__h2">Rubros para tu calculadora de precio</h2>' +
         '<div class="ajustes-cuerpo" id="b-rubros"></div>' +
         '<h2 class="tab__h2">Impuestos</h2>' +
@@ -1420,13 +1946,15 @@
     if (n === "impuestos") return actual._ajustes ? actual.datos.opciones_pago.impuestos : actual.datos.interno.impuestos;
     if (n === "checklist") return actual._ajustes ? actual.datos.opciones_pago.checklist : (actual.datos.interno.checklist = actual.datos.interno.checklist || []);
     if (n === "opciones_cliente") return (actual.datos.opciones_cliente = actual.datos.opciones_cliente || []);
+    if (n === "contactos" || n === "sugerencias") { var vC = actual.datos.interno.viaje = actual.datos.interno.viaje || {}; return (vC[n] = vC[n] || []); }
+    if (n === "documentos") { var vD = actual.datos.interno.viaje = actual.datos.interno.viaje || {}; return (vD.documentos = vD.documentos || []); }
     if (n === "plan" || n === "cobros" || n === "pagos_prov" || n === "participantes") return (actual.datos.interno[n] = actual.datos.interno[n] || []);
     return n === "lineas" ? actual.datos.precios.lineas : actual.datos[n];
   }
   function repintar(n) {
     ({ vuelos: pintarVuelos, hoteles: pintarHoteles, traslados: pintarTraslados, tours: pintarTours, itinerario: pintarItinerario, lineas: pintarPrecio, costos: pintarPrecio, rubros: actual._ajustes ? pintarRubrosAjustes : pintarPrecio, impuestos: actual._ajustes ? pintarImpuestosAjustes : pintarPrecio, cuotas: pintarOpciones,
       checklist: actual._ajustes ? pintarChecklistAjustes : pintarOperacion, plan: pintarOperacion, cobros: pintarOperacion, pagos_prov: pintarOperacion, participantes: pintarOperacion,
-      opciones_cliente: function () { pintarPrecio(); pintarHoteles(); } })[n]();
+      opciones_cliente: function () { pintarPrecio(); pintarHoteles(); }, documentos: pintarViaje, contactos: pintarViaje, sugerencias: pintarViaje })[n]();
   }
 
   function nuevoElemento(n) {
@@ -1461,6 +1989,9 @@
       }
       return { clave: libre, nombre: "", precio: "" };
     }
+    if (n === "documentos") return { nombre: "", url: "" };
+    if (n === "contactos") return { nombre: "", servicio: "", telefono: "", nota: "" };
+    if (n === "sugerencias") return { titulo: "", texto: "", link: "" };
     if (n === "participantes") return { nombre: "", telefono: "", precio: "", estado: "apartado", habitacion: "", docs: false, notas: "", plan: [], cobros: [],
       factura: { estado: "por_emitir", nit: "CF", nombre: "", serie: "", numero: "", fecha: "" } };
   }
@@ -1474,6 +2005,8 @@
     var b = raiz.querySelector("[data-guardar]");
     b.disabled = true; b.textContent = "Guardando…";
     TE.sincronizarPrecio(actual.datos);
+    var vjG = actual.datos.interno && actual.datos.interno.viaje;
+    if (vjG && vjG.activo) { var lugG = TE.infoIATA(codigoDestino()); vjG.lugar_clima = lugG && lugG.lat != null ? { lugar: lugG.ciudad, lat: lugG.lat, lon: lugG.lon } : null; }
     if (!+actual.datos.numero) {
       try { var todas = await TE.db.listar(); actual.datos.numero = TE.siguienteNumero(todas.concat(cache)); } catch (e) { actual.datos.numero = TE.siguienteNumero(cache); }
     }
@@ -1510,6 +2043,11 @@
       pintarNav();
       if (TE.panelVistas) TE.panelVistas.alGuardar(limpia).then(function () { cargarClientesEditor(); });
       toast(actual.estado === "borrador" ? "Guardada. Está en borrador: cámbiala a Enviada para que tu cliente la vea." : "Cambios guardados. El link ya muestra esta versión.");
+      if (actual._viajeError) {
+        delete actual._viajeError;
+        setTimeout(function () { toast("La cotización se guardó, pero no se pudo actualizar su link de Mi viaje. Publica las reglas nuevas de Firestore (LEEME.md).", "error"); }, 2600);
+      }
+      pintarViaje();
     } catch (e) {
       console.error(e);
       toast(e.message || "No se pudo guardar. Revisa tu conexión.", "error");
@@ -1539,6 +2077,7 @@
     if (r === "datos.interno.cliente_id" || r === "datos.interno.grupo.activo") pintarOperacion();
     if (/^datos\.opciones_cliente\.\d+\.precio$/.test(r) && el.dataset.antes !== String(TE.opcionesValidas(actual.datos).length)) { el.dataset.antes = String(TE.opcionesValidas(actual.datos).length); pintarHoteles(); }
     if (r === "estado" && v === "aceptada" && !actual.datos.interno.aceptada_el) actual.datos.interno.aceptada_el = TE.hoyISO();
+    if (r === "estado" && v === "aceptada" && planAutomatico(actual.datos)) { pintarOperacion(); setTimeout(function () { toast("Armé su plan de pagos con la reserva y el saldo pendiente. Lo ves en Pagos y pendientes."); }, 3200); }
     if (/(cobros|pagos_prov)\.\d+\.moneda$/.test(r)) {
       var pagoM = obtener(actual, r.replace(/\.moneda$/, ""));
       if (pagoM && v !== actual.datos.precios.moneda && !pagoM.tipo_cambio && tcAjustes) pagoM.tipo_cambio = +tcAjustes;
@@ -1555,6 +2094,18 @@
       });
     }
     if (r === "titulo") { var tt = raiz.querySelector("[data-ed-titulo]"); if (tt) tt.textContent = v || "Sin título"; }
+    // Si cambias la aerolínea o el vuelo, el logo se vuelve a buscar con el código nuevo
+    var mL = /^datos\.vuelos\.(\d+)\.(aerolinea|vuelo)$/.exec(r); if (mL && actual.datos.vuelos[+mL[1]]) delete actual.datos.vuelos[+mL[1]].logo;
+    // "CM 123" en el número de vuelo pone la aerolínea si está vacía
+    var mV = /^datos\.vuelos\.(\d+)\.vuelo$/.exec(r), cV = mV && /^([A-Z0-9]{2})\s?\d/.exec(String(v));
+    if (cV && TE.aerolineaPorCodigo && !String(actual.datos.vuelos[+mV[1]].aerolinea || "").trim()) {
+      var aV = TE.aerolineaPorCodigo(cV[1]);
+      if (aV) { actual.datos.vuelos[+mV[1]].aerolinea = aV.nombre; var fA = raiz.querySelector('[data-ruta="datos.vuelos.' + mV[1] + '.aerolinea"]'); if (fA) fA.value = aV.nombre; }
+    }
+    if (el.getAttribute("data-sug") === "iata") { var ay = el.closest(".campo").querySelector(".ayuda"); if (ay) ay.innerHTML = infoAeropuerto(v); }
+    if (r === "datos.pago.fecha_limite") { delete actual.datos.pago.limite_dias; var la = raiz.querySelector("[data-limite-ayuda]"); if (la) la.textContent = "Elige un atajo o pon la fecha a mano."; }
+    if (r === "datos.salida" && TE.ajustarFechaLimite(actual.datos)) { var fl = raiz.querySelector('[data-ruta="datos.pago.fecha_limite"]'); if (fl) fl.value = actual.datos.pago.fecha_limite; }
+    if (!actual._ajustes && /precios|pago|interno|adultos|ninos|infantes|salida|opciones_/.test(r)) refrescarResumenPago();
     if (!actual._ajustes) marcarCambios();
   });
   raiz.addEventListener("change", async function (e) {
@@ -1592,7 +2143,16 @@
       return;
     }
     var r = e.target.getAttribute("data-ruta");
-    if (r === "datos.precios.moneda") pintarPrecio();
+    if (r && e.target.getAttribute("data-sug") === "iata") normalizarIATA(e.target);
+    if (r === "datos.pago.reserva_modo") {
+      var pm = actual.datos.pago, nuevoModo = e.target.value;
+      ["anticipo_pct", "anticipo_viajero", "anticipo_monto"].forEach(function (k) { delete pm[k]; });
+      var aj = ajustesEd || {};
+      if (aj.reserva_modo === nuevoModo && +aj.reserva_valor > 0) pm[nuevoModo === "pct" ? "anticipo_pct" : nuevoModo === "viajero" ? "anticipo_viajero" : "anticipo_monto"] = +aj.reserva_valor;
+      sucio = true; pintarPago(); refrescarVistaPagos(); marcarCambios();
+      var cv = raiz.querySelector('#b-pago [data-ruta^="datos.pago.anticipo_"]'); if (cv && !cv.value) cv.focus();
+    }
+    if (r === "datos.precios.moneda") { pintarPrecio(); pintarPago(); }
     if (r && e.target.type === "checkbox") { asignar(actual, r, e.target.checked); sucio = true; refrescarTotales(); refrescarVistaPagos(); }
     if (r && /rubros\.\d+\.(tipo|calculo)$/.test(r)) repintar("rubros");
     if (r && /impuestos\.\d+\.calculo$/.test(r)) repintar("impuestos");
@@ -1769,7 +2329,7 @@
     if (t.hasAttribute("data-agregar")) {
       var n = t.getAttribute("data-agregar");
       listaPorNombre(n).push(nuevoElemento(n)); sucio = true; repintar(n);
-      var bloque = n === "lineas" || n === "costos" ? "b-precio" : n === "rubros" ? (actual._ajustes ? "b-rubros" : "b-precio") : n === "impuestos" ? (actual._ajustes ? "b-impuestos" : "b-precio") : n === "checklist" ? (actual._ajustes ? "b-checklist" : "b-operacion") : /^(plan|cobros|pagos_prov|participantes)$/.test(n) ? "b-operacion" : n === "opciones_cliente" ? "b-precio" : "b-" + n;
+      var bloque = n === "lineas" || n === "costos" ? "b-precio" : n === "rubros" ? (actual._ajustes ? "b-rubros" : "b-precio") : n === "impuestos" ? (actual._ajustes ? "b-impuestos" : "b-precio") : n === "checklist" ? (actual._ajustes ? "b-checklist" : "b-operacion") : /^(plan|cobros|pagos_prov|participantes)$/.test(n) ? "b-operacion" : n === "opciones_cliente" ? "b-precio" : /^(documentos|contactos|sugerencias)$/.test(n) ? "b-viaje" : "b-" + n;
       var campos = document.querySelectorAll("#" + bloque + " [data-ruta]");
       var primero = Array.prototype.filter.call(campos, function (c) { return c.dataset.ruta.indexOf((n === "cuotas" ? "cuotas_lista" : n) + "." + (listaPorNombre(n).length - 1) + ".") >= 0; })[0];
       if (primero) primero.focus();
@@ -1840,11 +2400,129 @@
       catch (err) { console.error(err); toast("No se pudieron guardar los ajustes.", "error"); }
       return;
     }
-    if (t.hasAttribute("data-generar-dias")) {
-      var dd = actual.datos, n2 = TE.noches(dd.salida, dd.regreso) + 1;
-      for (var k = 0; k < n2; k++) dd.itinerario.push({ titulo: k === 0 ? "Llegada" : k === n2 - 1 ? "Regreso a casa" : "", detalle: "" });
-      sucio = true; pintarItinerario(); return;
+    if (t.hasAttribute("data-llenar-itinerario")) {
+      var dd = actual.datos, antesN = dd.itinerario.filter(function (x) { return x.titulo && x.detalle; }).length;
+      dd.itinerario = TE.generarItinerario(dd);
+      sucio = true; pintarItinerario(); marcarCambios();
+      toast("Listo: armé " + (dd.itinerario.length - antesN) + " días con tus vuelos, hotel y tours. Revísalos y cámbiales lo que quieras.");
+      return;
     }
+    if (t.hasAttribute("data-sugerir-dia")) {
+      var di = +t.getAttribute("data-sugerir-dia"), dia = actual.datos.itinerario[di];
+      var sd = TE.sugerirDia(actual.datos, di);
+      if (!sd || !dia) return;
+      if ((String(dia.titulo || "").trim() || String(dia.detalle || "").trim()) && !(await dialogo("¿Reemplazar lo que escribiste en el día " + (di + 1) + " por: “" + sd.titulo + "”?", { ok: "Reemplazar" }))) return;
+      dia.titulo = sd.titulo; dia.detalle = sd.detalle;
+      sucio = true; pintarItinerario(); marcarCambios(); return;
+    }
+    if (t.hasAttribute("data-llenar-incluye")) {
+      var modoI = t.getAttribute("data-llenar-incluye");
+      if (modoI === "todo" && (TE.lineasTexto(actual.datos.incluye).length || TE.lineasTexto(actual.datos.no_incluye).length) &&
+        !(await dialogo("Se borra lo que tienes en Incluye y No incluye y se arma de nuevo con los datos de la cotización. ¿Seguir?", { ok: "Volver a armar" }))) return;
+      llenarIncluye(modoI);
+      toast(modoI === "todo" ? "Listo: armé Incluye y No incluye con tu cotización." : "Agregué lo que faltaba. Lo que ya tenías no se tocó.");
+      return;
+    }
+    if (t.hasAttribute("data-reserva-valor")) {
+      var pR = actual.datos.pago, mR = modoReserva(pR);
+      pR[mR === "pct" ? "anticipo_pct" : mR === "viajero" ? "anticipo_viajero" : "anticipo_monto"] = +t.getAttribute("data-reserva-valor");
+      sucio = true; pintarPago(); marcarCambios(); refrescarVistaPagos(); return;
+    }
+    if (t.hasAttribute("data-limite-dias")) {
+      var pL = actual.datos.pago;
+      if (!actual.datos.salida) { toast("Primero pon la fecha de salida en Datos del viaje.", "error"); return; }
+      pL.limite_dias = +t.getAttribute("data-limite-dias");
+      TE.ajustarFechaLimite(actual.datos);
+      sucio = true; pintarPago(); marcarCambios(); return;
+    }
+    if (t.hasAttribute("data-vigencia-dias")) {
+      var pV = actual.datos.pago, vd = t.getAttribute("data-vigencia-dias");
+      if (vd === "limite") {
+        if (!pV.fecha_limite) { toast("Primero elige la fecha límite de pago.", "error"); return; }
+        pV.vigencia = pV.fecha_limite;
+      } else pV.vigencia = TE.sumarDias(TE.hoyISO(), +vd);
+      sucio = true; pintarPago(); marcarCambios(); return;
+    }
+    if (t.hasAttribute("data-cargar-costos")) { cargarCostos(); return; }
+    if (t.hasAttribute("data-biblio-abrir")) { abrirBiblioteca(); return; }
+    if (t.hasAttribute("data-viaje-activar")) {
+      var vA = actual.datos.interno.viaje = actual.datos.interno.viaje || {};
+      vA.activo = true; vA.token = vA.token || TE.tokenViaje();
+      if (vA.antes == null) vA.antes = TE.ANTES_VIAJAR_BASE;
+      if (vA.mostrar_pagos == null) vA.mostrar_pagos = true;
+      if (vA.mostrar_clima == null) vA.mostrar_clima = true;
+      llenarGuia(vA, true);
+      sucio = true; pintarViaje(); pintarNav(); marcarCambios();
+      toast("Listo. Llena los códigos de reserva que tengas y guarda: al guardar, el link queda activo.");
+      return;
+    }
+    if (t.hasAttribute("data-viaje-guia")) {
+      var resG = llenarGuia(actual.datos.interno.viaje, false);
+      sucio = true; pintarViaje(); marcarCambios();
+      toast(resG ? "Listo: " + resG + ". Revísalo y quita lo que no aplique." : "La guía ya estaba completa. Puedes editar cada parte a mano.");
+      return;
+    }
+    if (t.hasAttribute("data-viaje-tips")) {
+      var vT = actual.datos.interno.viaje, nuevosT = TE.tipsDePais(TE.paisIATA(codigoDestino()));
+      var yaT = {}; TE.lineasTexto(vT.tips).forEach(function (l) { yaT[norm(l)] = 1; });
+      var sumar = nuevosT.filter(function (l) { return !yaT[norm(l)]; });
+      vT.tips = TE.lineasTexto(vT.tips).concat(sumar).join("\n");
+      sucio = true; pintarViaje(); marcarCambios();
+      toast(sumar.length ? "Agregué " + sumar.length + " tips. Revísalos antes de enviarlo." : "Ya tenías esos tips."); return;
+    }
+    if (t.hasAttribute("data-viaje-sug")) {
+      var dS = actual.datos, vS = dS.interno.viaje; vS.sugerencias = vS.sugerencias || [];
+      var enUso = {}; (dS.itinerario || []).concat(vS.sugerencias).forEach(function (x) { if (x.titulo) enUso[norm(x.titulo)] = 1; });
+      var nuevasS = TE.ideasDelViaje(dS).filter(function (x) { return !enUso[norm(x[0])]; });
+      nuevasS.forEach(function (x) { vS.sugerencias.push({ titulo: x[0], texto: x[1], link: "" }); });
+      sucio = true; pintarViaje(); marcarCambios();
+      toast(nuevasS.length ? "Agregué " + nuevasS.length + " sugerencias que no están en su itinerario. Quita las que no apliquen." : "Esas ideas ya están en su itinerario o en sus sugerencias."); return;
+    }
+    if (t.hasAttribute("data-viaje-provs")) {
+      var dP = actual.datos, vP = dP.interno.viaje; vP.contactos = vP.contactos || [];
+      var usados = {};
+      ((dP.interno || {}).costos || []).forEach(function (l) { if (l.proveedor) usados[norm(l.proveedor)] = 1; });
+      (dP.hoteles || []).forEach(function (h) { if (h.nombre) usados[norm(h.nombre)] = 1; });
+      (dP.vuelos || []).forEach(function (x) { if (x.aerolinea) usados[norm(x.aerolinea)] = 1; });
+      var lista = [];
+      try { lista = await TE.db.reg.listar("proveedores"); } catch (err) {}
+      var yaC = {}; vP.contactos.forEach(function (c) { yaC[norm(c.nombre)] = 1; });
+      var nuevosP = lista.filter(function (p) { return usados[norm(p.nombre)] && p.telefono && !yaC[norm(p.nombre)]; });
+      var TIPOS = { aerolinea: "Aerolínea", hotel: "Hotel", operador: "Operador local", consolidador: "Consolidador", seguro: "Seguro de viaje", transporte: "Transporte" };
+      nuevosP.forEach(function (p) { vP.contactos.push({ nombre: p.nombre, servicio: TIPOS[p.tipo] || "", telefono: p.telefono, nota: p.contacto ? "Contacto: " + p.contacto : "" }); });
+      sucio = true; pintarViaje(); marcarCambios();
+      toast(nuevosP.length ? "Agregué " + nuevosP.length + (nuevosP.length === 1 ? " proveedor" : " proveedores") + " de esta cotización. Quita los que tu cliente no deba llamar."
+        : "No encontré proveedores de esta cotización con teléfono en tu directorio. Agrégalos en Proveedores o escríbelos aquí."); return;
+    }
+    if (t.hasAttribute("data-viaje-mismo-pnr")) {
+      var pnr = String((actual.datos.vuelos[0] || {}).localizador || "").trim().toUpperCase();
+      if (!pnr) { toast("Primero escribe el código del primer vuelo.", "error"); return; }
+      actual.datos.vuelos.forEach(function (x) { if (x.origen || x.destino) x.localizador = pnr; });
+      sucio = true; pintarViaje(); marcarCambios(); toast("Puse " + pnr + " en todos los vuelos. Cambia el de alguno si es de otra reserva."); return;
+    }
+    if (t.hasAttribute("data-viaje-desactivar")) {
+      if (!(await dialogo("Tu cliente ya no podrá abrir su link de Mi viaje. Tus datos se quedan guardados y lo puedes volver a activar con el mismo link. ¿Desactivar?", { ok: "Desactivar" }))) return;
+      actual.datos.interno.viaje.activo = false;
+      sucio = true; pintarViaje(); pintarNav(); await guardar(); return;
+    }
+    if (t.hasAttribute("data-viaje-copiar") || t.hasAttribute("data-viaje-wa") || t.hasAttribute("data-viaje-abrir")) {
+      var vL = actual.datos.interno.viaje || {};
+      if (sucio) await guardar();
+      if (sucio || !vL.token) return;
+      var linkV = TE.linkViaje(vL.token);
+      if (t.hasAttribute("data-viaje-copiar")) { await copiar(linkV); toast("Link de Mi viaje copiado."); }
+      if (t.hasAttribute("data-viaje-abrir")) abrir(linkV);
+      if (t.hasAttribute("data-viaje-wa")) {
+        var cliV = clientesEd.filter(function (c) { return c.id === actual.datos.interno.cliente_id; })[0];
+        var txtV = "¡Hola" + (actual.cliente ? " " + actual.cliente : "") + "! Aquí tienes toda la información de tu viaje" + (TE.ciudadViaje(actual.datos) ? " a " + TE.ciudadViaje(actual.datos) : "") +
+          ": vuelos con tus códigos de reserva, hotel, itinerario, pagos y documentos. Guárdalo para tenerlo a mano: " + linkV;
+        abrir(cliV && cliV.telefono ? TE.linkWA(cliV.telefono, txtV) : "https://wa.me/?text=" + encodeURIComponent(txtV));
+      }
+      return;
+    }
+    if (t.hasAttribute("data-ideas-dia")) { abrirIdeas(+t.getAttribute("data-ideas-dia")); return; }
+    if (t.hasAttribute("data-guardar-dia")) { guardarDia(+t.getAttribute("data-guardar-dia")); return; }
+    if (t.hasAttribute("data-biblio-guardar")) { guardarEnBiblioteca(+t.getAttribute("data-biblio-guardar")); return; }
     if (t.hasAttribute("data-guardar")) return guardar();
 
     if (t.hasAttribute("data-ver")) {
@@ -1903,6 +2581,36 @@
 
   /* ---------- rutas ---------- */
   var hashAnterior = location.hash;
+  /* Sugerencias debajo de los campos (admin/sugerencias.js) */
+  if (TE.sug) TE.sug.iniciar(raiz, {
+    contexto: function () { return { d: actual ? actual.datos || {} : {}, q: actual, cotizaciones: cache, clientes: clientesEd }; },
+    alElegir: function (el, o) {
+      var r = el.getAttribute("data-ruta") || "";
+      if (!actual || actual._ajustes) return;
+      var base = r.replace(/[^.]+$/, ""), obj = obtener(actual, base.slice(0, -1));
+      // Un título de otro viaje trae su detalle si el día no tiene
+      if (o.detalle && /itinerario\.\d+\.titulo$/.test(r) && obj && !String(obj.detalle || "").trim()) {
+        obj.detalle = o.detalle;
+        var det = raiz.querySelector('[data-ruta="' + base + 'detalle"]'); if (det) det.value = o.detalle;
+      }
+      // Un hotel o tour que ya cotizaste copia lo que le falte (fotos, régimen, detalle…)
+      if (o.copiar && obj && /(hoteles|tours)\.\d+\.nombre$/.test(r)) {
+        var campos = /hoteles/.test(r) ? ["ciudad", "habitacion", "tipo_habitacion", "regimen", "enlace", "fotos"] : ["duracion", "detalle", "fotos"];
+        var copiados = 0;
+        campos.forEach(function (k) {
+          var vacio = Array.isArray(obj[k]) ? !obj[k].length : !String(obj[k] || "").trim();
+          var tiene = Array.isArray(o.copiar[k]) ? o.copiar[k].length : String(o.copiar[k] || "").trim();
+          if (vacio && tiene) { obj[k] = JSON.parse(JSON.stringify(o.copiar[k])); copiados++; }
+        });
+        if (copiados) { if (/hoteles/.test(r)) pintarHoteles(); else pintarTours(); toast("Copié los datos que tenías de “" + o.valor + "”. Revisa que sigan vigentes."); }
+      }
+      // Cliente de tu directorio: se liga su ficha
+      if (o.clienteId && r === "cliente" && !actual.datos.interno.cliente_id) { actual.datos.interno.cliente_id = o.clienteId; pintarOperacion(); }
+      if (el.getAttribute("data-sug") === "iata") normalizarIATA(el);
+      sucio = true; marcarCambios();
+    }
+  });
+
   async function ruta() {
     document.documentElement.classList.remove("sin-scroll");
     var ses = await TE.auth.sesion();
@@ -1910,6 +2618,7 @@
 
     var h = location.hash || "#/";
     if (h === "#/ajustes") return vistaAjustes();
+    if (h === "#/negocio" && TE.panelNegocio) { actual = null; return TE.panelNegocio.vista(); }
     if (h === "#/cotizaciones") return vistaLista();
     actual = null;
     var vCRM = TE.panelVistas && TE.panelVistas.resolver(h);
@@ -1922,6 +2631,7 @@
         var aj = TE.copiaAjustes(await TE.db.leerAjustes());
         q.datos.interno.rubros = JSON.parse(JSON.stringify(aj.rubros || []));
         q.datos.interno.impuestos = JSON.parse(JSON.stringify(aj.impuestos || []));
+        TE.aplicarPagoInicial(q.datos, aj);
         TE.limpiarAjustesInternos(aj);
         q.datos.opciones_pago = aj;
         q.datos.pago.formas = aj.info_pago || "";
@@ -1952,10 +2662,11 @@
         itA.aceptada_el = itA.aceptada_el || String(ac.fecha || "").slice(0, 10);
         var opA = TE.opcionesValidas(copia.datos).filter(function (o) { return o.clave === ac.opcion; })[0];
         if (opA && !+itA.total_acordado && !TE.esGrupo(copia.datos)) itA.total_acordado = +opA.precio;
+        var conPlan = planAutomatico(copia.datos);
         if (!(itA.checklist || []).length && copia.datos.salida) {
           try { itA.checklist = TE.generarChecklist(copia.datos, TE.copiaAjustes(await TE.db.leerAjustes()).checklist); } catch (e) {}
         }
-        avisoAc = (ac.nombre || "Tu cliente") + " aceptó en línea el " + TE.fecha(String(ac.fecha).slice(0, 10)) + (opA ? ", opción " + opA.clave + (opA.nombre ? " (" + opA.nombre + ")" : "") : "") + ". Cargué su check-list" + (opA ? " y el total de esa opción" : "") + ". Guarda para confirmar.";
+        avisoAc = (ac.nombre || "Tu cliente") + " aceptó en línea el " + TE.fecha(String(ac.fecha).slice(0, 10)) + (opA ? ", opción " + opA.clave + (opA.nombre ? " (" + opA.nombre + ")" : "") : "") + ". Cargué su check-list" + (opA ? ", el total de esa opción" : "") + (conPlan ? " y su plan de pagos" : "") + ". Guarda para confirmar.";
       }
       vistaEditor(copia, false);
       if (avisoAc) { sucio = true; marcarCambios(); toast(avisoAc); }

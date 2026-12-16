@@ -7,23 +7,29 @@
   var C = window.TE_CONFIG || {};
   var sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Redes: Instagram siempre; Facebook y TikTok cuando estén en config.js ---------- */
-  var redes = {
-    instagram: "https://www.instagram.com/" + (C.INSTAGRAM || "travelexpertgt") + "/",
-    facebook: C.FACEBOOK || "",
-    tiktok: C.TIKTOK ? "https://www.tiktok.com/@" + String(C.TIKTOK).replace(/^@/, "") : ""
-  };
-  // también aplica a los enlaces del pie de página
-  document.querySelectorAll("[data-red]").forEach(function (a) {
-    var url = redes[a.getAttribute("data-red")];
-    if (url) {
-      a.href = url; a.target = "_blank"; a.rel = "noopener";
-    } else {
-      a.removeAttribute("href");
-      a.setAttribute("aria-disabled", "true");
-      a.title = "Próximamente";
-    }
-  });
+  /* ---------- Redes: Instagram siempre; las demás cuando las llenes en el panel (Mi negocio) ---------- */
+  function aplicarRedes() {
+    var redes = {
+      instagram: "https://www.instagram.com/" + (C.INSTAGRAM || "travelexpertgt") + "/",
+      facebook: C.FACEBOOK || "",
+      tiktok: C.TIKTOK ? "https://www.tiktok.com/@" + String(C.TIKTOK).replace(/^@/, "") : "",
+      correo: C.CORREO ? "mailto:" + C.CORREO : ""
+    };
+    // también aplica a los enlaces del pie de página
+    document.querySelectorAll("[data-red]").forEach(function (a) {
+      var url = redes[a.getAttribute("data-red")];
+      if (url) {
+        a.href = url; a.removeAttribute("aria-disabled"); a.removeAttribute("title");
+        if (!/^mailto:/.test(url)) { a.target = "_blank"; a.rel = "noopener"; }
+      } else {
+        a.removeAttribute("href");
+        a.setAttribute("aria-disabled", "true");
+        a.title = "Próximamente";
+      }
+    });
+    document.querySelectorAll("[data-solo-si]").forEach(function (el) { el.hidden = !redes[el.getAttribute("data-solo-si")]; });
+  }
+  if (window.TE && TE.sitio) TE.sitio.alCambiar(aplicarRedes); else aplicarRedes();
 
   /* ---------- Código de barras del talón ---------- */
   var barras = sec.querySelector("[data-pf-barras]");

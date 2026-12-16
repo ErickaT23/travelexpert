@@ -56,11 +56,10 @@ FIREBASE: {
   storageBucket: "travel-expert-xxxx.firebasestorage.app",   // solo si activaste Storage
   appId: "1:...:web:..."
 },
-SITE_URL: "https://travelexpertgt.com",
-WHATSAPP: "502XXXXXXXX",   // tu número, solo dígitos, con 502 al inicio
+SITE_URL: "",   // vacío: los links usan el dominio desde donde abres el panel
 ```
 
-Sin el WhatsApp, los botones de "Cotizar" y "Confirmar" mandan a tu Instagram.
+Tu WhatsApp, redes y textos ya no se ponen aquí: se llenan en el panel, en **Mi negocio**. Sin WhatsApp, los botones de "Cotizar" y "Confirmar" mandan a tu Instagram.
 
 ### Paso 3. Subir la web
 
@@ -98,7 +97,8 @@ El panel tiene menú con estas páginas:
 - **Clientes:** la ficha de cada cliente con sus viajes, pagos y notas.
 - **Pagos:** lo que te deben tus clientes y lo que debes a tus proveedores, de viajes aceptados.
 - **Contabilidad:** ingresos y gastos de cada mes, por moneda, con descarga en CSV (se abre en Excel) para tu contador: movimientos del mes, libro de ventas y facturas de proveedores.
-- **Ajustes:** formas de pago, rubros de la calculadora, impuestos y el check-list que se carga en cada viaje confirmado.
+- **Mi negocio:** tu WhatsApp, correo, Instagram, Facebook y TikTok, el mensaje que trae cada botón de WhatsApp de tu web, el título de la portada, tus cifras y la firma de tus notas. Al guardar se ve en tu web y en tus cotizaciones.
+- **Ajustes:** formas de pago, rubros de la calculadora, impuestos, el check-list de cada viaje confirmado y con qué valores empieza cada cotización nueva (reserva, fecha límite, vigencia y lo que siempre incluyes o no).
 
 En cada cotización, la sección **Pagos y pendientes** (solo la ves tú) lleva el plan de pagos del cliente, los pagos recibidos, los pagos a proveedores y el check-list del viaje. Nada de esto le llega al cliente.
 
@@ -120,17 +120,31 @@ En cada cotización, la sección **Pagos y pendientes** (solo la ves tú) lleva 
 
 **A tu calendario:** en Inicio, "A mi calendario" descarga tus pendientes de los próximos 60 días (cobros, pagos, seguimientos y check-list). Ábrelo en tu celular o impórtalo en Google Calendar y te avisa a las 9:00 de cada día. Vuelve a descargarlo cuando agregues pendientes.
 
+**Llenar más rápido:**
+- *Sugerencias:* al escribir en un campo te salen frases comunes y lo que ya usaste en otras cotizaciones. Con las flechas y Enter eliges. Si eliges un hotel o un tour que ya cotizaste, se copian sus fotos, régimen y detalle.
+- *Aeropuertos del mundo:* en Vuelos escribe el código o la ciudad ("bogo", "queenstown") y elige. Debajo ves la ciudad, el país y el aeropuerto. El primer destino llena "Destino" si estaba vacío.
+- *Mis tours:* en cada tour, "Guardar en mis tours". Después, "Agregar de mis tours" los trae a cualquier cotización con su fecha en un día libre (y su costo a la calculadora, si lo tenía). También aparecen los tours de tus cotizaciones anteriores.
+- *Itinerario:* "Armar los días" escribe cada día con tus vuelos, hotel, traslados y tours, sin tocar lo que ya escribiste. En cada día, "Ideas para este día" te muestra lo que sale de tu cotización, tus días guardados, días de otros viajes al mismo destino e ideas para destinos frecuentes (Cancún, Punta Cana, Madrid, París, Nueva York, Cusco…). Con "Guardar en mis días" lo reusas después. Las ideas por destino están en `admin/ideas.js`: revisa horarios y precios con tu proveedor antes de ofrecerlas.
+- *Aerolíneas:* están cargadas unas 960 aerolíneas activas. Escribe el nombre o el código (CM, AV, DM…). Si en "No. de vuelo" escribes "CM 123", la aerolínea se llena sola.
+- *Qué incluye:* se llena solo la primera vez que entras, con vuelos, equipaje, noches de hotel, traslados, tours y tus líneas fijas de Ajustes.
+- *Precio:* "Cargar vuelos, hoteles, traslados y tours" pone una línea de costo por cada uno; solo escribes lo que te cobra cada proveedor.
+- *Pago y vigencia:* la reserva puede ser un %, un monto por viajero o un monto fijo. Hay atajos para la fecha límite (se mueve sola si cambias la salida) y para la vigencia, y un resumen con el saldo pendiente. El cliente ve su saldo pendiente y la fecha. Al pasar la cotización a Aceptada se arma su plan de pagos.
+
+**Mi viaje (para el cliente que ya compró):** en cada cotización, la sección "Mi viaje (cliente)" crea un link distinto al de la cotización. Ahí tu cliente ve sus vuelos con el código de reserva en grande (y un botón para copiarlo), su hotel con la confirmación y "Cómo llegar", traslados y tours con punto de encuentro, el día a día, lo que lleva pagado y su próximo pago, los documentos que le pongas (links de Drive o Dropbox), una lista de "Antes de viajar" que puede ir marcando y los teléfonos de su asistencia de viaje. Además tiene una cuenta regresiva, "Lo próximo" (su siguiente vuelo, traslado o tour), el **clima** de su destino, **contactos de emergencia** de tus proveedores ("Traer de mis proveedores" los jala de tu directorio), **Qué hacer en el destino** (imperdibles, spots para fotos, qué probar, dónde comer, compras y tours opcionales, con filtros) y una **guía práctica** con pestañas: dinero y tarjetas, qué ropa llevar, su maleta (la va marcando) y tips. La guía se llena sola al crear el link según el país, el tipo de destino y el mes; "Llenar guía" completa lo que esté vacío. Son datos generales: revísalos antes de enviar. Los restaurantes agrégalos tú, con su link de Google Maps. Los códigos de reserva y confirmaciones **nunca** salen en el link de la cotización.
+
+**Clima:** lo da una función pequeña de Cloudflare (`functions/api/clima.js`) que consulta a MET Norway (yr.no). Su servicio es gratis también para negocios, pide identificarse y citar la fuente, y eso ya está hecho. Cloudflare Pages la publica sola con tu repo; no hay que configurar nada. El pronóstico aparece unos 10 días antes de la salida; antes, tu cliente ve tu texto de "Qué clima esperar". Al guardar, su link se actualiza; "Desactivar" lo apaga. En viajes de grupo no se muestran pagos, porque el link lo comparten todos.
+
 **Si editas desde dos aparatos:** si una cotización cambió en otro dispositivo después de que la abriste, el panel te avisa antes de guardar para que no borres esos cambios.
 
 **Respaldo:** en Ajustes, "Descargar respaldo" baja todo en un archivo. Hazlo seguido. "Restaurar un respaldo" lo vuelve a cargar; sirve para pasar lo que hiciste en modo demo a Firebase.
 
-Si cambias algo de las reglas de seguridad, vuelve a pegar `firebase/firestore.rules` en Firestore > Reglas y dale Publicar.
+Si cambias algo de las reglas de seguridad, vuelve a pegar `firebase/firestore.rules` en Firestore > Reglas y dale Publicar. **Mi negocio y Mi viaje necesitan las reglas de diciembre 2026** (las que traen `match /sitio/` y `match /viajes/`): si al guardar te dice que no tienes permiso, vuelve a pegarlas.
 
 ---
 
 ## Cosas que te toca completar
 
-- **WhatsApp** en `compartido/js/config.js`.
+- **WhatsApp y redes** en el panel, en **Mi negocio**.
 - **Registro INGUAT:** cuando lo tengas, se puede agregar el número al pie de la página.
 - **Testimonios:** no puse ninguno para no inventar. Cuando tengas reseñas reales de tus clientes, se puede agregar una sección.
 - **Fotos de portada:** en cada cotización puedes pegar el link de una foto del destino. Usa fotos tuyas o de bancos gratuitos con permiso de uso (por ejemplo Unsplash o Pexels).
@@ -159,13 +173,27 @@ cotizacion/           Lo que ve tu cliente (travelexpertgt.com/cotizacion/?id=..
   cotizacion.js         Arma la página con los datos
 admin/                Tu panel privado (travelexpertgt.com/admin)
   index.html, admin.css, admin.js
+  crm.js                Inicio, seguimiento, clientes, pagos, contabilidad, proveedores y reportes
+  negocio.js            Mi negocio (WhatsApp, redes y textos de la web)
+  sugerencias.js        Sugerencias, itinerario y "qué incluye" automáticos
+  ideas.js              Ideas por destino para cada día del itinerario
+viaje/                Mi viaje: lo que ve el cliente que ya compró (travelexpertgt.com/viaje/?id=...)
+functions/api/clima.js   Pronóstico del clima para Mi viaje (función de Cloudflare)
 compartido/           Lo que usan las tres partes
-  js/config.js          <- lo único que editas (WhatsApp, Firebase, redes)
+  js/config.js          <- datos de Firebase (WhatsApp y redes van en Mi negocio)
+  js/sitio.js           Lee lo que guardas en Mi negocio
+  js/aeropuertos.js     Aeropuertos frecuentes y búsqueda
+  js/aeropuertos-mundo.js  Los ~8,000 aeropuertos del mundo (solo lo carga el panel)
+  js/aerolineas.js      Las aerolíneas activas con su código (solo lo carga el panel)
   js/modelo.js          Estructura de una cotización y cálculos
   js/data.js            Conexión con la base de datos
   css/base.css          Colores y letras de la marca
   img/                  Logos oficiales e ícono
 firebase/firestore.rules   Reglas de seguridad de la base de datos (se pegan en Firestore)
 firebase/storage.rules     Reglas para las fotos (solo si activas Storage)
-robots.txt            Le pide a Google no mostrar cotizaciones ni el panel
+robots.txt            Le pide a Google no entrar al panel y le indica el sitemap
+sitemap.xml           La lista de páginas públicas para Google
+_headers              Cabeceras de seguridad que agrega Cloudflare Pages
+404.html              La página que sale cuando un link no existe
+web/img/compartir.jpg La imagen que se ve al compartir tus links en WhatsApp y redes
 ```

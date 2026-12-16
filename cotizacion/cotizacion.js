@@ -913,7 +913,7 @@
     var reserva = TE.montoReserva(d, f.base);
     if (reserva || p.anticipo) tarjetas.push('<div class="cq-pago__item" style="--i:0"><span class="cq-pago__ico">' + ICO_PAGO.anticipo + '</span><span class="cq-et">Para reservar</span><strong>' +
       (reserva ? esc(TE.dinero(reserva, m)) : esc(p.anticipo)) + "</strong>" +
-      (reserva && p.fecha_limite ? '<span class="cq-pago__det">El resto, a más tardar el ' + esc(TE.fechaLarga(p.fecha_limite)) + ".</span>" : "") + "</div>");
+      (reserva ? '<span class="cq-pago__det">Saldo pendiente: ' + esc(TE.dinero(f.base - reserva, m)) + (p.fecha_limite ? ", a más tardar el " + esc(TE.fechaLarga(p.fecha_limite)) : "") + ".</span>" : "") + "</div>");
     if (p.fecha_limite) tarjetas.push('<div class="cq-pago__item" style="--i:1"><span class="cq-pago__ico">' + ICO_PAGO.limite + '</span><span class="cq-et">Fecha límite de pago</span><strong>' + esc(TE.fechaLarga(p.fecha_limite)) + "</strong></div>");
     if (p.vigencia) {
       var frac = vence === null ? 0 : Math.max(0, Math.min(1, vence / 30));
@@ -1233,6 +1233,7 @@
     var p = d.pago || {}, reserva = TE.montoReserva(d, f.base);
     var lineasPago = [
       reserva || p.anticipo ? ["Para reservar", reserva ? TE.dinero(reserva, m) : p.anticipo] : null,
+      reserva ? ["Saldo pendiente", TE.dinero(f.base - reserva, m)] : null,
       p.fecha_limite ? ["Fecha límite de pago", TE.fechaLarga(p.fecha_limite)] : null,
       p.vigencia ? ["Precio válido hasta", TE.fechaLarga(p.vigencia)] : null
     ].filter(Boolean);
@@ -1312,6 +1313,8 @@
 
   var opcionSel = "", ultimoQ = null;
   function pintar(q) {
+    // Ciudad y país de los aeropuertos de esta cotización (los guarda el panel)
+    if (q && q.datos && TE.registrarAeropuertos) TE.registrarAeropuertos(q.datos.aeropuertos);
     // Opciones A/B/C: se muestra la que el cliente elige (o la que aceptó)
     var qOrig = q, opsCli = TE.opcionesValidas(q.datos || {});
     ultimoQ = qOrig;
@@ -1637,7 +1640,9 @@
     var slug = slugActual();
     if (!slug) return noEncontrada();
     try {
-      var q = await TE.db.porSlug(slug);
+      // WhatsApp y firma de Mi negocio llegan en paralelo con la cotización
+      var r = await Promise.all([TE.db.porSlug(slug), TE.sitio ? TE.sitio.listo() : null]);
+      var q = r[0];
       if (!q) return noEncontrada();
       pintar(q);
     } catch (e) {

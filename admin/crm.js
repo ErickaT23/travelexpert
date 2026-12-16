@@ -1263,6 +1263,7 @@
 
   /* ---------- Lo que usa admin.js ---------- */
   TE.panelVistas = {
+    hoja: hoja, cerrarHoja: cerrarHoja,
     comprobante: function (q, k, pi) { return cargar().then(function () { hojaComprobante(q, k, pi); }); },
     nombresProveedores: function () { return TE.db.reg.listar("proveedores").then(function (l) { return l.map(function (p) { return p.nombre; }); }).catch(function () { return []; }); },
     /* Al borrar una cotización: sus seguimientos dejan de apuntar a ella */

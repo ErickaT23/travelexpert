@@ -22,6 +22,21 @@ service cloud.firestore {
     match /registros/{id}    { allow read, write: if esAdmin(); }
     match /ajustes/{id}      { allow read, write: if esAdmin(); }
 
+    // Mi viaje: el link del cliente que ya compró. Se abre conociendo el link exacto
+    // (un código largo al azar); nadie puede listarlos. Solo un administrador los crea o cambia.
+    match /viajes/{token} {
+      allow get: if esAdmin() || resource.data.activo == true;
+      allow list, create, update, delete: if esAdmin();
+    }
+
+    // Mi negocio: WhatsApp, redes y textos de la web. Cualquiera los puede leer
+    // (la web los necesita); solo un administrador los cambia.
+    match /sitio/{id} {
+      allow read: if true;
+      allow write: if esAdmin() && id == 'publico' && request.resource.data.json is string
+        && request.resource.data.json.size() < 20000;
+    }
+
     // Lo que abre tu cliente con su link. No trae costos, ganancia, pagos ni datos de proveedores.
     match /publicas/{slug} {
       // Se puede abrir conociendo el link exacto, pero nadie puede listar todas.

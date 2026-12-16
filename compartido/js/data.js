@@ -7,6 +7,8 @@
      publicas/{slug}     copia sin datos internos que abre tu cliente
      registros/{id}      clientes, seguimientos, movimientos y proveedores
      ajustes/general     tus ajustes de pago
+     sitio/publico       WhatsApp, redes y textos de la web (lo puede leer cualquiera)
+     viajes/{token}      "Mi viaje": reservas, pagos y documentos del cliente que ya compró
      admins/{uid}        quién es administrador
    ========================================================= */
 (function () {
@@ -72,6 +74,15 @@
     if (p.aceptacion) d.aceptacion = { nombre: p.aceptacion.nombre, fecha: iso(p.aceptacion.fecha), opcion: p.aceptacion.opcion || null, terminos: true };
     return { id: p.cid, slug: p.slug, estado: p.estado, titulo: p.titulo, cliente: p.cliente, datos: d, updated_at: p.updated_at };
   }
+  /* Link de Mi viaje: existe mientras esté activo; se borra al desactivarlo o eliminar la cotización */
+  async function sincronizarViaje(db, q, borrar) {
+    var v = q && q.datos && q.datos.interno && q.datos.interno.viaje;
+    if (!v || !v.token) return;
+    var ref = db.collection("viajes").doc(v.token);
+    if (v.activo && !borrar) {
+      await ref.set(Object.assign(limpio(TE.vistaViaje(q)), { token: v.token, cid: q.id, activo: true, updated_at: q.updated_at || new Date().toISOString() }));
+    } else { try { await ref.delete(); } catch (e) {} }
+  }
   function errorFirebase(e) {
     if (e && e.code === "permission-denied") return new Error("Tu usuario no tiene permiso. Revisa que tu UID esté en la colección admins (LEEME.md).");
     return e;
@@ -97,6 +108,19 @@
       return base + "cotizacion/index.html#" + encodeURIComponent(slug);
     }
     return (C.SITE_URL || location.origin).replace(/\/$/, "") + "/cotizacion/?id=" + encodeURIComponent(slug);
+  };
+
+  TE.linkViaje = function (token) {
+    var local = TE.modoDemo || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === "file:";
+    if (local) return location.href.replace(/\/admin\/.*$/, "/").replace(/[^/]*$/, "") + "viaje/index.html#" + encodeURIComponent(token);
+    return (C.SITE_URL || location.origin).replace(/\/$/, "") + "/viaje/?id=" + encodeURIComponent(token);
+  };
+  /* Código largo al azar para el link de Mi viaje (no se puede adivinar) */
+  TE.tokenViaje = function () {
+    var abc = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint32Array(20), t = "";
+    crypto.getRandomValues(a);
+    for (var i = 0; i < a.length; i++) t += abc[a[i] % abc.length];
+    return t;
   };
 
   /* Achica una imagen en el navegador y la devuelve como JPG */
@@ -250,6 +274,7 @@
         if (pub && pub.cid === q.id && pub.aceptacion) pubNueva.aceptacion = pub.aceptacion;
         await pubRef.set(pubNueva);
       } else { try { await pubRef.delete(); } catch (e) {} }
+      try { await sincronizarViaje(db, q); } catch (e) { console.error(e); q._viajeError = true; }
       q._version = q.updated_at;
       return JSON.parse(JSON.stringify(q));
     },
@@ -263,6 +288,7 @@
       var d = await ref.get();
       await ref.delete();
       if (d.exists && d.data().slug) { try { await f.db.collection("publicas").doc(d.data().slug).delete(); } catch (e) {} }
+      if (d.exists) { try { await sincronizarViaje(f.db, d.data(), true); } catch (e) {} }
     },
 
     reg: {
@@ -305,23 +331,28 @@
       r.clientes = await TE.db.reg.listar("clientes");
       r.seguimientos = await TE.db.reg.listar("seguimientos");
       r.movimientos = await TE.db.reg.listar("movimientos");
+      r.proveedores = await TE.db.reg.listar("proveedores");
+      r.tours = await TE.db.reg.listar("tours");
+      r.dias = await TE.db.reg.listar("dias");
       r.ajustes = await TE.db.leerAjustes();
+      r.sitio = await TE.db.leerSitio();
       return r;
     },
     /* Restaura un respaldo: agrega o reemplaza por id (no borra lo que no venga en el archivo) */
     restaurar: async function (r, avance) {
       if (!r || r.app !== "travel-expert") throw new Error("Ese archivo no es un respaldo de este panel.");
-      var n = 0, total = (r.cotizaciones || []).length + ["clientes", "seguimientos", "movimientos"].reduce(function (s, t) { return s + (r[t] || []).length; }, 0);
+      var tipos = ["clientes", "seguimientos", "movimientos", "proveedores", "tours", "dias"];
+      var n = 0, total = (r.cotizaciones || []).length + tipos.reduce(function (s, t) { return s + (r[t] || []).length; }, 0);
       for (var i = 0; i < (r.cotizaciones || []).length; i++) {
         var q = r.cotizaciones[i]; delete q._version;
         await TE.db.guardar(q, { forzar: true }); n++; avance && avance(n, total);
       }
-      var tipos = ["clientes", "seguimientos", "movimientos"];
       for (var t = 0; t < tipos.length; t++) {
         var lista = r[tipos[t]] || [];
         for (var k = 0; k < lista.length; k++) { await TE.db.reg.guardar(tipos[t], lista[k]); n++; avance && avance(n, total); }
       }
       if (r.ajustes) await TE.db.guardarAjustes(r.ajustes);
+      if (r.sitio && Object.keys(r.sitio).length) await TE.db.guardarSitio(r.sitio);
       return n;
     },
 
@@ -345,6 +376,30 @@
       try { await f.db.collection("ajustes").doc("general").set({ datos: limpio(a), updated_at: new Date().toISOString() }); }
       catch (e) { throw errorFirebase(e); }
       return a;
+    },
+
+    /* Datos de tu negocio para la web y las cotizaciones (WhatsApp, redes, textos).
+       Se guardan como texto en sitio/publico: la web los lee sin iniciar sesión. */
+    leerSitio: async function () {
+      if (TE.modoDemo) {
+        try { return JSON.parse(localStorage.getItem("te_sitio_demo") || "{}") || {}; } catch (e) { return {}; }
+      }
+      var f = await fb(true), d;
+      try { d = await f.db.collection("sitio").doc("publico").get(); } catch (e) { throw errorFirebase(e); }
+      try { return d.exists ? JSON.parse(d.data().json || "{}") : {}; } catch (e) { return {}; }
+    },
+    guardarSitio: async function (o) {
+      var json = JSON.stringify(o || {});
+      if (TE.modoDemo) {
+        try { localStorage.setItem("te_sitio_demo", json); } catch (e) { throw new Error("El navegador se quedó sin espacio para el modo demo y no guardó."); }
+      } else {
+        var f = await fb(true);
+        try { await f.db.collection("sitio").doc("publico").set({ json: json, updated_at: new Date().toISOString() }); }
+        catch (e) { throw errorFirebase(e); }
+      }
+      try { localStorage.setItem("te_sitio_cache", json); } catch (e) {}
+      if (TE.sitio) TE.sitio.aplicar(o);
+      return o;
     },
 
     /* Sube una foto y devuelve su link. Antes la achica (máx. 1600 px) para que cargue rápido.
@@ -394,6 +449,19 @@
 
     // Para la página pública. Solo devuelve cotizaciones publicadas,
     // salvo que quien la abre tenga sesión iniciada en el panel (vista previa).
+    /* Mi viaje del cliente, por su token (no necesita sesión) */
+    viaje: async function (token) {
+      if (!token) return null;
+      if (TE.modoDemo) {
+        var q = leerDemo().find(function (x) { var v = x.datos && x.datos.interno && x.datos.interno.viaje; return v && v.activo && v.token === token; });
+        return q ? TE.vistaViaje(q) : null;
+      }
+      var f = await fb(false);
+      try {
+        var d = await f.db.collection("viajes").doc(token).get();
+        return d.exists ? d.data() : null;
+      } catch (e) { return null; }
+    },
     porSlug: async function (slug) {
       if (TE.modoDemo) {
         return TE.vistaCliente(leerDemo().find(function (x) { return x.slug === slug; }) || null);

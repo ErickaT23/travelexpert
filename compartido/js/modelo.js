@@ -59,6 +59,14 @@
     impuestos: [],
     // Quetzales por 1 dólar, para registrar pagos en otra moneda. Vacío hasta que lo pongas.
     tipo_cambio: "",
+    // Valores con los que empieza "Pago y vigencia" en cada cotización nueva
+    reserva_modo: "pct",      // "pct" (% del total), "viajero" (monto por viajero), "monto" (fijo) o "" (sin reserva)
+    reserva_valor: 30,
+    limite_dias: 30,          // fecha límite de pago: tantos días antes de la salida
+    vigencia_dias: 7,         // el precio vale tantos días desde que creas la cotización
+    // Líneas que se agregan siempre al llenar "Qué incluye" (además de lo que sale de la cotización)
+    incluye_siempre: "Asesoría antes y durante tu viaje",
+    no_incluye_siempre: "Gastos personales\nPropinas\nAlimentos y bebidas no especificados\nImpuestos o tasas que se cobran en el destino",
     // Pendientes de cada viaje confirmado. dias: cuántos días antes (-) o después (+) de la salida o el regreso
     checklist: [
       { texto: "Enviar confirmación de reserva y vouchers", n: 15, cuando: "antes_salida" },
@@ -87,7 +95,7 @@
   TE.TIPOS_RUBRO = [["ganancia", "Mi ganancia"], ["gasto", "Gasto"], ["descuento", "Descuento al cliente"]];
   TE.CALCULOS_RUBRO = [["venta", "% de la venta"], ["costo", "% del costo"], ["fijo", "Monto fijo"], ["viajero", "Monto por viajero"]];
   /* Partes de los Ajustes que son solo tuyas y nunca van dentro de la cotización del cliente */
-  TE.CLAVES_INTERNAS_AJUSTES = ["rubros", "impuestos", "checklist", "tipo_cambio"];
+  TE.CLAVES_INTERNAS_AJUSTES = ["rubros", "impuestos", "checklist", "tipo_cambio", "reserva_modo", "reserva_valor", "limite_dias", "vigencia_dias", "incluye_siempre", "no_incluye_siempre"];
   TE.limpiarAjustesInternos = function (o) {
     if (o) TE.CLAVES_INTERNAS_AJUSTES.forEach(function (k) { delete o[k]; });
     return o;
@@ -206,8 +214,34 @@
 
   /* Monto para reservar (lo que pones en "Pago y vigencia"); 0 si no hay o si no es menor que el total */
   TE.montoReserva = function (d, total) {
-    var r = +(d.pago && d.pago.anticipo_monto) || 0;
+    var p = d.pago || {}, r = +p.anticipo_monto || 0;
+    // También puede ser un % del total o un monto por viajero (se recalcula si cambia el precio)
+    if (!r && +p.anticipo_pct > 0 && total) r = Math.ceil(total * +p.anticipo_pct / 100);
+    if (!r && +p.anticipo_viajero > 0) r = +p.anticipo_viajero * (TE.viajeros(d) || 1);
     return r > 0 && (!total || r < total) ? centavos(r) : 0;
+  };
+  /* Pago y vigencia de una cotización nueva, con los valores de tus Ajustes */
+  TE.aplicarPagoInicial = function (d, aj) {
+    aj = aj || {};
+    var p = d.pago = d.pago || {};
+    var v = +aj.reserva_valor || 0;
+    p.reserva_modo = v > 0 ? aj.reserva_modo || "" : "";
+    if (v > 0 && aj.reserva_modo === "pct") p.anticipo_pct = v;
+    else if (v > 0 && aj.reserva_modo === "viajero") p.anticipo_viajero = v;
+    else if (v > 0 && aj.reserva_modo === "monto") p.anticipo_monto = v;
+    if (+aj.limite_dias > 0) p.limite_dias = +aj.limite_dias;
+    if (+aj.vigencia_dias > 0) p.vigencia = TE.sumarDias(TE.hoyISO(), +aj.vigencia_dias);
+    TE.ajustarFechaLimite(d);
+  };
+  /* Fecha límite = salida menos los días elegidos (nunca antes de hoy) */
+  TE.ajustarFechaLimite = function (d) {
+    var p = d.pago || {};
+    if (!(+p.limite_dias > 0) || !d.salida) return false;
+    var f = TE.sumarDias(d.salida, -p.limite_dias), hoy = TE.hoyISO();
+    if (f < hoy) f = hoy;
+    if (p.fecha_limite === f) return false;
+    p.fecha_limite = f;
+    return true;
   };
   /* Travel Cuotas: desde hoy, cada 15 días o cada mes, hasta la fecha límite (la salida
      menos los meses indicados). Si hay monto para reservar, ese es el primer pago (hoy)
@@ -359,6 +393,12 @@
     var d = copia.datos;
     // Costos, rubros y ganancia son solo tuyos: nunca le llegan al cliente
     delete d.interno;
+    // Datos de reservas (localizadores, confirmaciones): solo van en el link de Mi viaje
+    Object.keys(TE.CAMPOS_RESERVA).forEach(function (k) {
+      (d[k] || []).forEach(function (x) { TE.CAMPOS_RESERVA[k].forEach(function (c) { delete x[c]; }); });
+    });
+    // Ciudad y país de cada aeropuerto (la página del cliente no carga la lista del mundo)
+    if (TE.aeropuertosDe) d.aeropuertos = Object.assign({}, d.aeropuertos || {}, TE.aeropuertosDe(d));
     TE.limpiarAjustesInternos(d.opciones_pago);
     if (d.ocultar_aerolinea) {
       d.vuelos = (d.vuelos || []).map(function (v) {
@@ -378,6 +418,77 @@
     return copia;
   };
 
+  /* ---------- Mi viaje: el link del cliente que ya compró ---------- */
+  /* Datos de cada reserva que solo aparecen en Mi viaje (nunca en el link de la cotización) */
+  TE.CAMPOS_RESERVA = {
+    vuelos: ["localizador", "asientos"],
+    hoteles: ["confirmacion", "direccion", "telefono"],
+    traslados: ["contacto", "telefono"],
+    tours: ["encuentro", "telefono"]
+  };
+  TE.ANTES_VIAJAR_BASE = [
+    "Pasaporte vigente (revisa cuánto tiempo de vigencia pide tu destino)",
+    "Visa o permisos de entrada, si tu destino los pide",
+    "Formularios migratorios o declaración jurada que pida tu destino",
+    "Llegar al aeropuerto 3 horas antes en vuelos internacionales",
+    "Avisar a tu banco que vas a viajar para usar tus tarjetas",
+    "Tener a mano los códigos de reserva de esta página"
+  ].join("\n");
+  /* Lo que ve el viajero en su link: reservas, itinerario, pagos (sin nada interno), documentos y contactos */
+  /* Dónde se busca el clima: el aeropuerto del destino (el panel conoce sus coordenadas) */
+  function climaDe(d, v) {
+    if (v.mostrar_clima === false) return v.clima ? { nota: v.clima } : null;
+    var g = v.lugar_clima;  // lo guarda el panel al guardar (ahí sí conoce las coordenadas)
+    if (g && g.lat != null) return { nota: v.clima || "", lugar: g.lugar, lat: g.lat, lon: g.lon };
+    if (!TE.infoIATA) return v.clima ? { nota: v.clima } : null;
+    var cod = TE.iataDeDestino ? TE.iataDeDestino(d.destino) : "";
+    if (!cod) {
+      var ida = (d.vuelos || []).filter(function (x) { return x.destino && (!d.regreso || !x.fecha || x.fecha < d.regreso); });
+      cod = ida.length ? String(ida[ida.length - 1].destino).toUpperCase() : "";
+    }
+    var a = cod && TE.infoIATA(cod);
+    var c = { nota: v.clima || "" };
+    if (a && a.lat != null) { c.lugar = a.ciudad; c.lat = a.lat; c.lon = a.lon; }
+    return c.lugar || c.nota ? c : null;
+  }
+  TE.vistaViaje = function (q) {
+    var orig = q, c = JSON.parse(JSON.stringify(q)), d = c.datos || {};
+    var it = d.interno || {}, v = it.viaje || {}, m = (d.precios && d.precios.moneda) || C.MONEDA || "USD";
+    var op = (d.aceptacion && d.aceptacion.opcion) || (d.opcion_elegida && d.opcion_elegida.clave);
+    var opcion = null;
+    if (op && TE.opcionesValidas(d).length > 1) { c = TE.conOpcion(c, op); d = c.datos; opcion = d.opcion_elegida; }
+    var pagos = null;
+    if (v.mostrar_pagos !== false && !TE.esGrupo(orig.datos || {})) {
+      var e = TE.estadoCobro(orig);
+      if (e.total > 0) pagos = {
+        total: e.total, cobrado: e.cobrado, saldo: e.saldo, estado: e.estado, atrasado: e.atrasado,
+        proximo: e.proximo ? { fecha: e.proximo.fecha, monto: e.proximo.monto, vencida: !!e.proximo.vencida } : null,
+        plan: e.plan.map(function (p) { return { fecha: p.fecha, concepto: p.concepto, monto: p.monto, pagado: p.acumulado <= e.cobrado + 0.005 }; }),
+        cobros: (it.cobros || []).filter(function (x) { return +x.monto > 0; }).map(function (x) { return { fecha: x.fecha || "", monto: +x.monto, moneda: x.moneda || m }; })
+          .sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); })
+      };
+    }
+    var url = function (u) { return /^https:\/\//i.test(String(u || "").trim()) ? String(u).trim() : ""; };
+    var sinVacios = function (lista, campo) { return (lista || []).filter(function (x) { return x && x[campo]; }); };
+    var datos = {
+      numero: d.numero || "", destino: d.destino || "", salida: d.salida || "", regreso: d.regreso || "",
+      adultos: d.adultos, ninos: d.ninos, infantes: d.infantes, portada: url(d.portada), moneda: m, opcion: opcion,
+      vuelos: sinVacios(d.vuelos, "origen").map(function (x) { delete x.logo; return x; }),
+      hoteles: sinVacios(d.hoteles, "nombre"), traslados: sinVacios(d.traslados, "trayecto"), tours: sinVacios(d.tours, "nombre"),
+      itinerario: (d.itinerario || []).filter(function (x) { return x.titulo || x.detalle; }).length ? d.itinerario : [],
+      incluye: d.incluye || "", no_incluye: d.no_incluye || "",
+      aeropuertos: Object.assign({}, d.aeropuertos || {}, TE.aeropuertosDe ? TE.aeropuertosDe(d) : {}),
+      documentos: (v.documentos || []).filter(function (x) { return url(x.url); }).map(function (x) { return { nombre: x.nombre || "Documento", url: url(x.url) }; }),
+      asistencia: v.asistencia && (v.asistencia.empresa || v.asistencia.telefono) ? v.asistencia : null,
+      antes: v.antes || "", mensaje: v.mensaje || "", pagos: pagos,
+      contactos: (v.contactos || []).filter(function (x) { return x.nombre || x.telefono; }),
+      tips: v.tips || "", dinero: v.dinero || "", ropa: v.ropa || "", maleta: v.maleta || "",
+      sugerencias: (v.sugerencias || []).filter(function (x) { return x.titulo; }).map(function (x) { return { categoria: x.categoria || "imperdible", titulo: x.titulo, texto: x.texto || "", link: url(x.link) }; }),
+      clima: climaDe(d, v)
+    };
+    return { titulo: c.titulo || "", cliente: c.cliente || "", datos: JSON.parse(JSON.stringify(datos)) };
+  };
+
   TE.duplicar = function (q) {
     var copia = JSON.parse(JSON.stringify(q));
     copia.id = TE.uid();
@@ -390,6 +501,8 @@
     delete d.numero; delete d.aceptacion; delete d.opcion_elegida;
     if (d.interno) {
       ["plan", "cobros", "pagos_prov", "checklist"].forEach(function (k) { d.interno[k] = []; });
+      delete d.interno.viaje;
+      Object.keys(TE.CAMPOS_RESERVA).forEach(function (k) { (d[k] || []).forEach(function (x) { TE.CAMPOS_RESERVA[k].forEach(function (c) { delete x[c]; }); }); });
       delete d.interno.aceptada_el; delete d.interno.total_acordado; delete d.interno.seguimiento_id;
       d.interno.factura = { estado: "por_emitir", nit: "CF", nombre: "", serie: "", numero: "", fecha: "" };
       (d.interno.costos || []).forEach(function (l) { delete l.vence; l.factura = "pendiente"; l.factura_no = ""; });

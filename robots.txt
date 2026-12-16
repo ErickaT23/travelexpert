@@ -1,3 +1,7 @@
 User-agent: *
 Disallow: /admin/
-Disallow: /cotizacion/
+
+# Las cotizaciones y "Mi viaje" no aparecen en Google: cada página trae "noindex".
+# No se bloquean aquí para que WhatsApp y Facebook puedan mostrar la vista previa del link.
+
+Sitemap: https://travelexpertgt.com/sitemap.xml
