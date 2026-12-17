@@ -11,9 +11,9 @@
   var MENSAJES = [
     ["msj_cotizar", "Botón “Cotizar” (arriba, portada y contacto)", "Hola, quiero cotizar un viaje"],
     ["msj_boletos", "Servicio: boletos", "Hola, quiero cotizar un boleto"],
-    ["msj_medida", "Servicio: paquetes a la medida", "Hola, quiero diseñar mi viaje a la medida"],
+    ["msj_medida", "Arma tu paquete: saludo de la solicitud", "Hola, quiero diseñar mi viaje a la medida"],
     ["msj_asesoria", "Servicio: asesoría", "Hola, quiero planificar mi viaje con asesoría personalizada"],
-    ["msj_grupos", "Servicio: viajes en grupo", "Hola, quiero información de las próximas salidas en grupo"]
+    ["msj_grupos", "Viajes en grupo: botón “Avísenme de la próxima salida”", "Hola, quiero información de las próximas salidas en grupo"]
   ];
   var CIFRAS = [
     ["cifra_continentes", "Continentes explorados", "3"],

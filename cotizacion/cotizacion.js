@@ -10,6 +10,9 @@
   // Vista previa dentro del panel: recibe la cotización mientras editas, sin animaciones
   var modoVista = /[?&]vista=panel\b/.test(location.search) && window.parent !== window;
   if (modoVista) { sinMovimiento = true; document.documentElement.classList.add("cq-vista-panel"); }
+  // Página de un paquete o salida en grupo de la web (/paquete/): precio desde, cupos y WhatsApp
+  var modoPaquete = !!window.TE_MODO_PAQUETE;
+  var paqActual = null;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -122,7 +125,8 @@
       (portada ? '<img class="cq-portada__foto" src="' + esc(portada) + '" alt="' + esc(destinoCiudad ? "Foto de " + destinoCiudad : "") + '" fetchpriority="high" onerror="this.parentNode.classList.remove(\'cq-portada--foto\');this.remove()">' : "") +
       '<div class="cq-ancho cq-portada__rejilla">' +
         '<div class="cq-portada__texto">' +
-          (q.cliente ? '<p class="cq-portada__para">Preparada para ' + esc(q.cliente) + "</p>" : "") +
+          (q.cliente && !paqActual ? '<p class="cq-portada__para">Preparada para ' + esc(q.cliente) + "</p>" : "") +
+          (paqActual ? '<p class="cq-portada__para">' + (paqActual.tipo === "grupo" ? "Salida en grupo desde Guatemala" : "Paquete") + "</p>" : "") +
           tituloAnimado(q.titulo || d.destino || "Tu viaje") +
           (d.intro ? '<p class="cq-portada__intro">' + esc(d.intro) + "</p>" : "") +
           (q.estado !== "aceptada" ? '<p class="cq-portada__aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.6v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
@@ -146,19 +150,24 @@
                 (d.salida ? "<div><dt>Salida</dt><dd>" + esc(TE.fecha(d.salida, true)) + "</dd></div>" : "") +
                 (d.regreso ? "<div><dt>Regreso</dt><dd>" + esc(TE.fecha(d.regreso, true)) + "</dd></div>" : "") +
                 (noches ? "<div><dt>Noches</dt><dd>" + noches + "</dd></div>" : "") +
-                (TE.viajeros(d) ? "<div><dt>Viajeros</dt><dd>" + esc(viajerosTexto(d, true)) + "</dd></div>" : "") +
+                (paqActual && !d.salida ? "<div><dt>Fechas</dt><dd>A elegir</dd></div>" : "") +
+                (paqActual && paqActual.tipo === "grupo" && paqActual.cupos ? "<div><dt>Lugares</dt><dd>" + (paqActual.libres === 0 ? "Agotado" : paqActual.libres + " de " + paqActual.cupos) + "</dd></div>" : "") +
+                (TE.viajeros(d) && !paqActual ? "<div><dt>Viajeros</dt><dd>" + esc(viajerosTexto(d, true)) + "</dd></div>" : "") +
               "</dl>" +
             "</div>" +
           "</div>" +
           '<div class="cq-pase__talon">' +
-            '<header class="cq-pase__cab cq-pase__cab--talon">Total</header>' +
-            '<div class="cq-pase__talon-cuerpo">' +
+            '<header class="cq-pase__cab cq-pase__cab--talon">' + (paqActual ? "Desde" : "Total") + "</header>" +
+            '<div class="cq-pase__talon-cuerpo">' + (paqActual ? (paqActual.desde ?
+              '<span class="cq-pase__pp">Desde</span><strong class="cq-pase__total" data-contar="' + paqActual.desde + '" data-moneda="' + esc(paqActual.moneda) + '">' + esc(TE.dinero(paqActual.desde, paqActual.moneda)) + "</strong>" +
+              '<span class="cq-pase__pp">por persona</span>' : '<strong class="cq-pase__total">Consúltanos</strong>') + barras(41, 30) + "</div>" : "") +
+            (paqActual ? "" : 
               (t.total && ef.antes ? '<s class="cq-pase__antes">' + esc(TE.dinero(ef.antes, m)) + "</s>" : "") +
               (t.total ? '<strong class="cq-pase__total" data-contar="' + ef.total + '" data-moneda="' + esc(m) + '">' + esc(TE.dinero(ef.total, m)) + "</strong>" : "") +
               (t.total && d.precios && d.precios.por_persona && t.viajeros > 1 ? '<span class="cq-pase__pp">' + esc(TE.dinero(ef.total / t.viajeros, m)) + " por persona</span>" : "") +
               (vig && !TE.vencida(d) ? '<span class="cq-pase__vig">Válido hasta el ' + esc(TE.fecha(vig)) + "</span>" : "") +
               barras(41, 30) +
-            "</div>" +
+            "</div>") +
           "</div>" +
         "</article></div>" : "") +
       "</div>" +
@@ -1312,12 +1321,48 @@
   }
 
   var opcionSel = "", ultimoQ = null;
+  /* Precio de un paquete: desde, por persona; en grupos, reserva, fecha límite y cupos */
+  function htmlPrecioPaquete(P, d) {
+    var m = P.moneda, grupo = P.tipo === "grupo";
+    var filas = [];
+    if (grupo && P.cupos) filas.push(["Lugares", P.libres === 0 ? "Agotado" : "Quedan " + P.libres + " de " + P.cupos + " lugares"]);
+    if (grupo && P.reserva) filas.push(["Para apartar tu lugar", TE.dinero(P.reserva, m)]);
+    if (grupo && P.limite) filas.push(["Saldo a más tardar", TE.fechaLarga(P.limite)]);
+    if (d.salida) filas.push(["Salida", TE.fecha(d.salida, true) + (d.regreso ? " · regreso " + TE.fecha(d.regreso, true) : "")]);
+    else filas.push(["Fechas", "Tú eliges cuándo viajar"]);
+    return '<div class="cq-recibo cq-precio cq-precio--paquete" data-revelar>' +
+      '<p class="cq-recibo__cab"><img src="/compartido/img/logo.png" alt="" width="110" height="48"><span>' + (grupo ? "Precio de la salida" : "Precio del paquete") + "</span></p>" +
+      '<div class="cq-paq-precio"><span>Desde</span><strong>' + (P.desde ? esc(TE.dinero(P.desde, m)) : "Consúltanos") + "</strong>" + (P.desde ? "<span>por persona</span>" : "") + "</div>" +
+      '<dl class="cq-paq-datos">' + filas.map(function (f) { return "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("") + "</dl>" +
+      '<p class="cq-paq-nota">' + (grupo ? "El precio es por persona. Te confirmamos disponibilidad y formas de pago por WhatsApp." :
+        "El precio final depende de tus fechas, de cuántos viajan y de la disponibilidad al reservar. Te armamos tu cotización exacta por WhatsApp.") + "</p>" +
+    "</div>";
+  }
+  function htmlCierrePaquete(P, pasado, agotado, msgP, botonP, msgDudas) {
+    var grupo = P.tipo === "grupo";
+    return '<section class="cq-cierre" data-revelar>' +
+      (pasado ? "<h2>Busquemos tu próxima salida</h2><p>Este viaje ya pasó o ya no está disponible. Escríbenos y te contamos qué viene.</p>"
+        : agotado ? "<h2>Esta salida se llenó</h2><p>Déjanos tu nombre y te avisamos si se abre un lugar o cuándo es la próxima salida.</p>"
+        : grupo ? "<h2>¿Te apuntas?</h2><p>Escríbenos por WhatsApp para apartar tu lugar. Te mandamos cómo pagar tu reserva y lo que necesitas para viajar.</p>"
+        : "<h2>¿Te gusta este viaje?</h2><p>Escríbenos por WhatsApp con tus fechas y cuántos viajan. Te armamos tu cotización exacta.</p>") +
+      '<div class="cq-cierre__acciones">' +
+        '<a class="cq-boton-wa" href="' + esc(wa(msgP)) + '" target="_blank" rel="noopener"><span>' + WA + "</span>" + esc(botonP) + "</a>" +
+        (pasado ? "" : '<a class="cq-boton-borde" href="' + esc(wa(msgDudas)) + '" target="_blank" rel="noopener">Tengo una pregunta</a>') +
+      "</div>" +
+      '<div class="cq-cierre__util"><button type="button" data-compartir>Compartir este viaje</button></div>' +
+    "</section>";
+  }
+
   function pintar(q) {
     // Ciudad y país de los aeropuertos de esta cotización (los guarda el panel)
     if (q && q.datos && TE.registrarAeropuertos) TE.registrarAeropuertos(q.datos.aeropuertos);
     // Opciones A/B/C: se muestra la que el cliente elige (o la que aceptó)
     var qOrig = q, opsCli = TE.opcionesValidas(q.datos || {});
     ultimoQ = qOrig;
+    var P = paqActual = q && q.estado === "web" ? q : null;
+    var hoyP = TE.hoyISO();
+    var pasado = !!(P && ((P.ocultar_el && P.ocultar_el < hoyP) || (P.tipo === "grupo" && P.salida && P.salida < hoyP)));
+    var agotado = !!(P && P.tipo === "grupo" && P.libres === 0);
     if (opsCli.length > 1) {
       var acOp = q.datos.aceptacion && q.datos.aceptacion.opcion;
       if (acOp) opcionSel = acOp;
@@ -1327,7 +1372,7 @@
     var d = TE.datosVisibles(q.datos || {});
     var t = TE.totales(d);
     var m = d.precios && d.precios.moneda;
-    var vencida = TE.vencida(d);
+    var vencida = P ? false : TE.vencida(d);
     var link = location.href;
     document.title = (q.titulo || "Tu cotización") + " | Travel Expert";
 
@@ -1338,6 +1383,13 @@
     var ac = qOrig.datos && qOrig.datos.aceptacion;
     var msgAceptada = "Hola, acabo de aceptar en línea la cotización" + numTxt + " \"" + (q.titulo || "") + "\"" + etOp + ". ¿Cómo seguimos con el pago? " + link;
     var msgActualizar = "Hola, mi cotización \"" + (q.titulo || "") + "\" venció. ¿Me la pueden actualizar? " + link;
+    var nombreP = P ? "\"" + (q.titulo || "") + "\"" + (P.tipo !== "grupo" && P.numero ? " (" + P.numero + ")" : "") : "";
+    var msgP = !P ? "" : pasado ? "Hola, vi el viaje " + nombreP + " y ya no está disponible. ¿Tienen una próxima salida parecida? " + link
+      : agotado ? "Hola, la salida en grupo " + nombreP + " está llena. Avísame si se abre un lugar o cuándo es la próxima: " + link
+      : P.tipo === "grupo" ? "Hola, quiero apartar mi lugar en la salida en grupo " + nombreP + (d.salida ? " del " + TE.fecha(d.salida, true) : "") + ": " + link
+      : "Hola, me interesa el paquete " + nombreP + ". ¿Me ayudas con fechas y precio? " + link;
+    var botonP = !P ? "" : pasado ? "Preguntar por la próxima" : agotado ? "Avísame si se abre un lugar" : P.tipo === "grupo" ? "Aparta tu lugar" : "Lo quiero";
+    if (P) msgDudas = "Hola, tengo una pregunta sobre el viaje " + nombreP + ": " + link;
 
     var bloques = [
       ["vuelos", "Vuelos", htmlVuelos(d)],
@@ -1346,15 +1398,16 @@
       ["tours", "Tours", htmlTours(d)],
       ["itinerario", "Itinerario día a día", htmlItinerario(d)],
       ["incluye", "Qué incluye", htmlIncluye(d)],
-      ["precio", d.precios && d.precios.mostrar_desglose ? "Precio desglosado" : "Precio", htmlPrecio(d)],
-      ["pago", "Pago y vigencia", htmlPago(d)]
+      ["precio", P ? "Precio" : d.precios && d.precios.mostrar_desglose ? "Precio desglosado" : "Precio", P ? htmlPrecioPaquete(P, d) : htmlPrecio(d)],
+      ["pago", "Pago y vigencia", P ? "" : htmlPago(d)]
     ].filter(function (b) { return b[2]; });
     var nombresMenu = { vuelos: "Vuelos", hospedaje: "Hospedaje", traslados: "Traslados", tours: "Tours", itinerario: "Itinerario", precio: "Precio", incluye: "Incluye", pago: "Pago" };
 
     app.innerHTML =
       '<header class="cq-barra"><div class="cq-ancho cq-barra__fila">' +
         '<a class="cq-barra__marca" href="/"><img src="/compartido/img/logo-blanco.png" alt="Travel Expert" width="120" height="52"></a>' +
-        (TE.numeroTxt(qOrig) ? '<span class="cq-barra__num">Cotización ' + esc(TE.numeroTxt(qOrig)) + "</span>" : "") +
+        (P ? '<span class="cq-barra__num">' + (P.tipo === "grupo" ? "Salida en grupo" : "Paquete" + (P.numero ? " " + esc(P.numero) : "")) + "</span>"
+          : TE.numeroTxt(qOrig) ? '<span class="cq-barra__num">Cotización ' + esc(TE.numeroTxt(qOrig)) + "</span>" : "") +
         (q.estado === "borrador" ? '<span class="cq-chip cq-chip--borrador">Vista previa, aún no enviada</span>' : "") +
         (q.estado === "aceptada" ? '<span class="cq-chip cq-chip--ok">Viaje confirmado ✓</span>' : "") +
         '<button type="button" class="cq-barra__compartir" data-compartir><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="1.8"/></svg><span>Compartir</span></button>' +
@@ -1363,11 +1416,11 @@
       htmlPortada(q, d, t, m) +
 
       (opsCli.length > 1 && q.estado !== "aceptada" ? '<section class="cq-opciones" aria-labelledby="cq-op-t"><div class="cq-ancho">' +
-        '<p class="cq-opciones__t" id="cq-op-t">Te preparamos ' + opsCli.length + " opciones. Elige una para ver su hospedaje y su precio:</p>" +
+        '<p class="cq-opciones__t" id="cq-op-t">' + (P ? "Este viaje tiene " + opsCli.length + " opciones. Elige una para ver su hospedaje:" : "Te preparamos " + opsCli.length + " opciones. Elige una para ver su hospedaje y su precio:") + "</p>" +
         '<div class="cq-opciones__lista" role="radiogroup" aria-labelledby="cq-op-t">' + opsCli.map(function (o) {
           var activa = o.clave === opcionSel;
           return '<button type="button" role="radio" aria-checked="' + activa + '" class="cq-opcion' + (activa ? " activa" : "") + '" data-opcion="' + esc(o.clave) + '">' +
-            '<span class="cq-opcion__letra">' + esc(o.clave) + '</span><span class="cq-opcion__txt"><strong>' + esc(o.nombre || "Opción " + o.clave) + "</strong><small>" + esc(TE.dinero(o.precio, m)) + "</small></span></button>";
+            '<span class="cq-opcion__letra">' + esc(o.clave) + '</span><span class="cq-opcion__txt"><strong>' + esc(o.nombre || "Opción " + o.clave) + "</strong>" + (P ? "" : "<small>" + esc(TE.dinero(o.precio, m)) + "</small>") + "</span></button>";
         }).join("") + "</div></div></section>" : "") +
 
       (bloques.length > 1 ? '<nav class="cq-menu" aria-label="Secciones de la cotización"><div class="cq-ancho cq-menu__fila">' +
@@ -1375,10 +1428,12 @@
       "</div></nav>" : "") +
 
       '<main class="cq-ancho cq-cuerpo">' +
+        (pasado ? '<div class="cq-aviso" role="status"><strong>Este viaje ya no está disponible.</strong> <a href="' + esc(wa(msgP)) + '" target="_blank" rel="noopener">Pregúntanos por la próxima salida</a>.</div>' : "") +
         (vencida ? '<div class="cq-aviso" role="status"><strong>Esta cotización venció el ' + esc(TE.fechaLarga(d.pago.vigencia)) + '.</strong> Los precios pueden haber cambiado. <a href="' + esc(wa(msgActualizar)) + '" target="_blank" rel="noopener">Pide una actualización</a>.</div>' : "") +
         bloques.map(function (b) { return seccion(b[0], b[1], b[2]); }).join("") +
         (d.nota ? '<aside class="cq-nota" data-revelar><p>' + esc(d.nota).replace(/\n/g, "<br>") + '</p><span class="cq-nota__firma">— ' + esc(C.FIRMA || "Travel Expert") + "</span></aside>" : "") +
 
+        (P ? htmlCierrePaquete(P, pasado, agotado, msgP, botonP, msgDudas) :
         '<section class="cq-cierre" data-revelar>' +
           (q.estado === "aceptada" && ac
             ? "<h2>¡Aceptaste tu cotización!</h2><p>La aceptaste el " + esc(TE.fechaLarga(String(ac.fecha || "").slice(0, 10))) + " a nombre de " + esc(ac.nombre || "") + esc(etOp) + ". Avísanos por WhatsApp y te enviamos los pasos para tu pago.</p>"
@@ -1397,18 +1452,22 @@
             '<button type="button" data-compartir>Compartir con mis compañeros de viaje</button>' +
             '<button type="button" data-imprimir>Guardar en PDF</button>' +
           "</div>" +
-        "</section>" +
+        "</section>") +
       "</main>" +
 
       '<footer class="cq-pie"><div class="cq-ancho cq-pie__fila"><img src="/compartido/img/logo-lema-blanco.png" alt="Travel Expert. Planeamos, tú disfrutas." width="430" height="200"><span>Agencia de viajes guatemalteca, con atención 100&nbsp;% en línea.</span></div></footer>' +
 
-      (vencida || q.estado === "aceptada" || !t.total ? "" :
+      (P ? (pasado || !P.desde ? "" : '<div class="cq-accion" data-accion><div class="cq-ancho cq-accion__fila">' +
+          '<div class="cq-accion__total"><span>Desde, por persona</span><strong>' + esc(TE.dinero(P.desde, P.moneda)) + "</strong></div>" +
+          '<a class="cq-boton-wa cq-boton-wa--chico" href="' + esc(wa(msgP)) + '" target="_blank" rel="noopener"><span>' + WA + "</span>" + (agotado ? "Avísame" : P.tipo === "grupo" ? "Apartar" : "Lo quiero") + "</a>" +
+        "</div></div>") :
+      vencida || q.estado === "aceptada" || !t.total ? "" :
         '<div class="cq-accion" data-accion><div class="cq-ancho cq-accion__fila">' +
           '<div class="cq-accion__total"><span>Total del viaje</span><strong>' + esc(TE.dinero(t.total, m)) + "</strong></div>" +
           '<a class="cq-boton-wa cq-boton-wa--chico" href="' + esc(wa(msgConfirmar)) + '" data-wa-confirmar target="_blank" rel="noopener"><span>' + WA + "</span>Confirmar</a>" +
         "</div></div>");
 
-    app.setAttribute("data-msg-confirmar", vencida || q.estado === "aceptada" ? "" : msgConfirmar);
+    app.setAttribute("data-msg-confirmar", P || vencida || q.estado === "aceptada" ? "" : msgConfirmar);
     activar(q);
   }
 
@@ -1625,6 +1684,17 @@
   }
 
   function noEncontrada() {
+    if (modoPaquete) {
+      document.title = "Viaje no encontrado | Travel Expert";
+      app.innerHTML = '<div class="cq-vacio">' +
+        '<a class="cq-barra__marca" href="/"><img src="/compartido/img/logo-blanco.png" alt="Travel Expert" width="120" height="52"></a>' +
+        '<p class="cq-vacio__codigo">' + letrasFlap("???") + "</p>" +
+        "<h1>No encontramos este viaje</h1>" +
+        "<p>Puede que el link esté incompleto o que el viaje ya no esté publicado. Mira las salidas que tenemos ahora o escríbenos.</p>" +
+        '<a class="cq-boton-wa" href="/#paquetes">Ver próximas salidas</a>' +
+      "</div>";
+      return;
+    }
     document.title = "Cotización no encontrada | Travel Expert";
     app.innerHTML =
       '<div class="cq-vacio">' +
@@ -1641,7 +1711,7 @@
     if (!slug) return noEncontrada();
     try {
       // WhatsApp y firma de Mi negocio llegan en paralelo con la cotización
-      var r = await Promise.all([TE.db.porSlug(slug), TE.sitio ? TE.sitio.listo() : null]);
+      var r = await Promise.all([modoPaquete ? TE.db.paquete(slug) : TE.db.porSlug(slug), TE.sitio ? TE.sitio.listo() : null]);
       var q = r[0];
       if (!q) return noEncontrada();
       pintar(q);

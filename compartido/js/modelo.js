@@ -507,8 +507,71 @@
       d.interno.factura = { estado: "por_emitir", nit: "CF", nombre: "", serie: "", numero: "", fecha: "" };
       (d.interno.costos || []).forEach(function (l) { delete l.vence; l.factura = "pendiente"; l.factura_no = ""; });
       if (d.interno.participantes) d.interno.participantes = [];
+      // Una copia de un paquete o salida en grupo no aparece en la web hasta que la revises
+      if (d.interno.web) d.interno.web.activo = false;
     }
     return copia;
+  };
+
+  /* ---------- Paquetes y salidas en grupo para la web ----------
+     Un paquete es una cotización con tipo "paquete": no es de ningún cliente, no cuenta en tus
+     cotizaciones ni en tus números y lleva su propia numeración (P-001).
+     Una salida en grupo es una cotización de grupo normal (sí es negocio) que además se publica. */
+  TE.esPaquete = function (q) { return !!(q && q.tipo === "paquete"); };
+  TE.webDe = function (q) {
+    var it = q.datos.interno = q.datos.interno || {};
+    it.web = Object.assign({ activo: false, tipo: TE.esPaquete(q) ? "paquete" : "grupo", desde: "", frase: "", orden: "", ocultar_el: "" }, it.web || {});
+    return it.web;
+  };
+  TE.enWeb = function (q) { return TE.esPaquete(q) || !!(q && q.datos && q.datos.interno && q.datos.interno.web && TE.esGrupo(q.datos)); };
+  TE.nuevoPaquete = function (tipo) {
+    var q = TE.nueva();
+    q.titulo = ""; q.cliente = "";
+    if (tipo === "paquete") { q.tipo = "paquete"; q.datos.adultos = 2; }
+    else {
+      q.datos.interno.grupo = { activo: true, cupos: "", precio: "", reserva: "" };
+      q.datos.interno.participantes = [];
+    }
+    TE.webDe(q).tipo = tipo === "paquete" ? "paquete" : "grupo";
+    return q;
+  };
+  /* Cotización normal para un cliente a partir de un paquete */
+  TE.paqueteParaCliente = function (q) {
+    var c = TE.duplicar(q);
+    delete c.tipo;
+    if (c.datos.interno) delete c.datos.interno.web;
+    c.titulo = q.titulo || "Cotización";
+    return c;
+  };
+  /* Lo que se publica en la web: la vista del cliente (sin nada interno) más los datos de la tarjeta */
+  TE.vistaPaquete = function (q) {
+    var w = TE.webDe(JSON.parse(JSON.stringify(q)));
+    var d = q.datos || {}, grupo = TE.esGrupo(d) && !TE.esPaquete(q);
+    var hoy = TE.hoyISO(), m = (d.precios && d.precios.moneda) || C.MONEDA || "USD";
+    var desde = +w.desde > 0 ? +w.desde : grupo ? TE.precioGrupo(d) : centavos(TE.totales(d).total / (TE.viajeros(d) || 1));
+    var cupos = 0, libres = null;
+    if (grupo) {
+      cupos = +(d.interno.grupo.cupos) || 0;
+      var inscritos = (d.interno.participantes || []).filter(function (p) { return p.estado !== "cancelado"; }).length;
+      libres = cupos ? Math.max(0, cupos - inscritos) : null;
+    }
+    var vencido = (w.ocultar_el && w.ocultar_el < hoy) || (grupo && d.salida && d.salida < hoy);
+    var vc = TE.vistaCliente(q);
+    delete vc.cliente; delete vc.id; delete vc.datos.aceptacion; delete vc.datos.opcion_elegida;
+    vc.estado = "web";
+    var g = d.interno && d.interno.grupo;
+    return Object.assign(vc, {
+      slug: q.slug, tipo: grupo ? "grupo" : "paquete", numero: TE.numeroTxt(q),
+      visible: !!(w.activo && q.slug && !vencido),
+      desde: desde || 0, moneda: m, frase: String(w.frase || ""), orden: +w.orden || 0, ocultar_el: w.ocultar_el || "",
+      destino: d.destino || "", salida: d.salida || "", regreso: d.regreso || "",
+      noches: d.salida && d.regreso ? TE.noches(d.salida, d.regreso) : (d.itinerario || []).length ? Math.max(0, d.itinerario.length - 1) : 0,
+      foto: d.portada || ((d.hoteles || []).map(function (h) { return (h.fotos || [])[0]; }).filter(Boolean)[0]) || ((d.tours || []).map(function (t) { return (t.fotos || [])[0]; }).filter(Boolean)[0]) || "",
+      cupos: cupos, libres: libres,
+      reserva: grupo && +(g.reserva) > 0 ? +g.reserva : 0,
+      limite: d.pago && d.pago.fecha_limite || "",
+      updated_at: q.updated_at || new Date().toISOString()
+    });
   };
 
   TE.viajeros = function (d) {
@@ -810,7 +873,11 @@
   };
 
   /* Número correlativo de la cotización: TE-0007 */
-  TE.numeroTxt = function (q) { var n = q && q.datos && +q.datos.numero; return n ? "TE-" + String(n).padStart(4, "0") : ""; };
+  TE.numeroTxt = function (q) {
+    var n = q && q.datos && +q.datos.numero;
+    if (!n) return "";
+    return TE.esPaquete(q) ? "P-" + String(n).padStart(3, "0") : "TE-" + String(n).padStart(4, "0");
+  };
   TE.siguienteNumero = function (lista) { return (lista || []).reduce(function (mx, q) { return Math.max(mx, +(q.datos && q.datos.numero) || 0); }, 0) + 1; };
 
   /* ---------- Opciones dentro de una cotización (A, B, C) ----------
@@ -956,6 +1023,25 @@
   };
 
   /* Tercera cotización de ejemplo: viaje de grupo con participantes que pagan por su cuenta */
+  /* Paquete de ejemplo para la web (modo demo): sin fechas fijas, con precio "desde" */
+  TE.ejemploPaquete = function () {
+    var q = TE.ejemplo(), d = q.datos;
+    q.id = "ejemplo-paquete"; q.tipo = "paquete"; q.slug = "ejemplo-paquete-cancun"; q.estado = "borrador";
+    q.titulo = "Cancún todo incluido"; q.cliente = "";
+    d.numero = 1; d.salida = ""; d.regreso = ""; d.adultos = 2; d.ninos = 0;
+    d.intro = "Cinco noches todo incluido en la Riviera Maya, con vuelos desde Guatemala y dos tours. Es un ejemplo: los datos y precios son ficticios.";
+    ["vuelos", "traslados", "tours"].forEach(function (k) { (d[k] || []).forEach(function (x) { x.fecha = ""; }); });
+    if (d.opciones_pago) d.opciones_pago.promo = { activa: false, descuento: 0, hasta: "", etiqueta: "" };
+    d.pago.vigencia = "";
+    TE.webDe(q);
+    Object.assign(d.interno.web, { activo: true, tipo: "paquete", desde: 899, frase: "Hotel todo incluido, vuelos y dos tours", orden: 1 });
+    return q;
+  };
+  TE.publicarGrupoEjemplo = function (g) {
+    TE.webDe(g);
+    Object.assign(g.datos.interno.web, { activo: true, tipo: "grupo", frase: "Salida desde Guatemala con tour leader", orden: 2 });
+    return g;
+  };
   TE.ejemploGrupo = function () {
     var q = TE.ejemploConfirmada(), d = q.datos, hoy = TE.hoyISO();
     q.id = "ejemplo-grupo"; q.slug = "ejemplo-grupo-cancun"; q.estado = "aceptada";

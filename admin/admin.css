@@ -1255,3 +1255,22 @@ html.sin-scroll { overflow: hidden; }
 .op-fila--sug { grid-template-columns: 9.5rem 1fr 1.6fr 1fr auto; }
 @media (max-width: 900px) { .op-fila--contacto, .op-fila--sug { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .op-fila--contacto, .op-fila--sug { grid-template-columns: 1fr; } }
+
+/* ---------- Paquetes y salidas en grupo (web) ---------- */
+.paq-nuevos { display: flex; flex-wrap: wrap; gap: .5rem; }
+.paq-intro { margin: -.8rem 0 1.4rem; color: var(--suave); max-width: 60ch; }
+.paq-bloque { margin-bottom: 2rem; }
+.paq-bloque > h2 { font: 700 1.2rem var(--f-display); margin: 0 0 .8rem; }
+.paq-vacio { margin: 0; padding: 1.1rem 1.2rem; border: 1.5px dashed var(--linea); border-radius: 14px; color: var(--suave); }
+.paq .tarjeta__foto { place-items: end start; padding: .75rem; }
+.paq__estado { position: absolute; top: .75rem; left: .75rem; z-index: 1; font-size: .78rem; font-weight: 700; padding: .25rem .65rem; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--tinta); }
+.paq__estado--web { background: var(--lima); }
+.paq__estado--agotado { background: var(--noche, #2C1866); color: var(--blanco); }
+.paq__estado--oculto, .paq__estado--vencido { background: #EDEBF3; color: var(--suave); }
+.paq__tipo { position: absolute; top: .75rem; right: .75rem; z-index: 1; font-size: .74rem; font-weight: 700; color: var(--blanco); text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.paq .tarjeta__codigo { place-self: center; }
+.web-pub .check { font-weight: 700; margin-bottom: .8rem; }
+.web-estado { margin-top: 1rem; padding: .9rem 1rem; border-radius: 14px; background: var(--papel); }
+.web-estado p { margin: 0; }
+.web-estado--ok { background: var(--lavanda); }
+.web-estado__acc { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }

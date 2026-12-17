@@ -1,0 +1,102 @@
+/* Próximas salidas y paquetes: tarjetas con foto, fecha de salida, cupos y precio desde.
+   En celular se deslizan de lado; en compu van en cuadrícula. */
+.pq-seccion { padding-top: clamp(2.5rem, 5vw, 4rem); }
+.pq-seccion[hidden] { display: none; }
+.pq-cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.2rem 3rem; }
+.pq-cab p { max-width: 52ch; margin: .8rem 0 0; color: var(--suave); font-size: 1.08rem; }
+
+.pq-filtros { display: flex; gap: .4rem; flex-wrap: wrap; }
+.pq-filtros[hidden] { display: none; }
+.pq-filtros button {
+  cursor: pointer; border: 1.5px solid var(--linea); background: var(--blanco); color: var(--tinta);
+  border-radius: 999px; padding: .5rem 1rem; font: 600 .92rem var(--f-texto); transition: background .2s, color .2s, border-color .2s;
+}
+.pq-filtros button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
+.pq-filtros button:focus-visible { outline: 3px solid var(--turquesa); outline-offset: 2px; }
+
+.pq-lista {
+  list-style: none; margin: 2rem 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.25rem;
+}
+.pq[hidden] { display: none; }
+.pq {
+  position: relative; display: flex; flex-direction: column; background: var(--blanco); border-radius: 22px; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(18, 18, 18, .05), 0 18px 40px -30px rgba(18, 18, 18, .45);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s;
+}
+.pq__foto {
+  position: relative; display: block; aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, #5CE1E6 0%, #783EEC 100%) center / cover no-repeat;
+}
+.pq__foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 10, 40, .35), transparent 40%); }
+.pq__tipo {
+  position: absolute; z-index: 1; top: .85rem; left: .85rem; padding: .3rem .7rem; border-radius: 999px;
+  background: var(--blanco); color: var(--tinta); font: 700 .78rem var(--f-texto);
+}
+.pq--grupo .pq__tipo { background: var(--lima); }
+/* La fecha de salida como un sello de pasaporte */
+.pq__fecha {
+  position: absolute; z-index: 1; right: .85rem; bottom: -1.6rem; width: 4.1rem; height: 4.1rem; border-radius: 50%;
+  display: grid; place-content: center; text-align: center; background: var(--violeta); color: var(--blanco);
+  font: 700 .78rem/1 var(--f-texto); text-transform: lowercase; box-shadow: 0 0 0 4px var(--blanco);
+  transform: rotate(-8deg);
+}
+.pq__fecha b { display: block; font: 800 1.55rem/1 var(--f-display); margin-bottom: .1rem; }
+.pq__agotado {
+  position: absolute; z-index: 1; inset: auto 0 0 0; padding: .45rem; text-align: center;
+  background: rgba(18, 10, 40, .82); color: var(--blanco); font: 700 .9rem var(--f-texto);
+}
+.pq__cuerpo { flex: 1; display: flex; flex-direction: column; padding: 1.1rem 1.25rem 1.2rem; }
+.pq__donde { margin: 0; color: var(--turquesa-texto); font: 700 .86rem var(--f-texto); padding-right: 4.2rem; }
+.pq h3 { margin: .3rem 0 0; font: 800 1.45rem/1.08 var(--f-display); letter-spacing: -.01em; }
+.pq__ver { color: var(--tinta); text-decoration: none; }
+/* Toda la tarjeta se abre con el título */
+.pq__ver::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.pq__ver:focus-visible { outline: none; }
+.pq:has(.pq__ver:focus-visible) { outline: 3px solid var(--violeta); outline-offset: 3px; }
+.pq__frase { margin: .45rem 0 0; color: var(--suave); font-size: .98rem; line-height: 1.45; }
+.pq__cuando { margin: .7rem 0 0; font: 600 .92rem var(--f-texto); }
+.pq__cuando::first-letter { text-transform: uppercase; }
+.pq__cupo { margin-top: .7rem; font-size: .9rem; }
+.pq__cupo b { color: var(--violeta); }
+.pq__cupo i { display: block; margin-top: .35rem; height: 6px; border-radius: 99px; background: var(--lavanda); overflow: hidden; }
+.pq__cupo i b { display: block; height: 100%; width: calc(var(--f) * 100%); background: var(--violeta); border-radius: inherit; }
+.pq__cupo--lleno span { color: var(--suave); font-weight: 600; }
+.pq__pie { margin-top: auto; padding-top: 1rem; display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.pq__precio { margin: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.pq__precio small { color: var(--suave); font-size: .8rem; }
+.pq__precio strong { font: 800 1.6rem/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.pq__flecha {
+  display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; flex: none;
+  background: var(--lavanda); color: var(--violeta); transition: background .25s, color .25s, transform .25s;
+}
+.pq__flecha svg { width: 1.3rem; height: 1.3rem; }
+.pq--agotado .pq__foto { filter: grayscale(.6); }
+
+@media (hover: hover) {
+  .pq:hover { transform: translateY(-6px); box-shadow: 0 1px 0 rgba(18, 18, 18, .05), 0 30px 50px -30px rgba(120, 62, 236, .55); }
+  .pq:hover .pq__flecha { background: var(--violeta); color: var(--blanco); transform: translateX(3px); }
+}
+/* Celular: carrusel que se desliza con el dedo */
+@media (max-width: 700px) {
+  .pq-lista {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -1.25rem; padding: .3rem 1.25rem 1.4rem; scroll-padding-inline: 1.25rem;
+  }
+  .pq-lista::-webkit-scrollbar { display: none; }
+  .pq { scroll-snap-align: start; }
+  .pq h3 { font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pq, .pq__flecha { transition: none; }
+}
+
+.pq-vacio[hidden] { display: none; }
+.pq-vacio {
+  margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+  padding: 1.4rem 1.6rem; border-radius: 22px; background: var(--blanco); border: 2px dashed #D9CCFB;
+}
+.pq-vacio p { margin: 0; max-width: 52ch; color: var(--suave); }
+.pq-vacio strong { color: var(--tinta); }
+.pq-vacio + .pq-lista:empty { display: none; }

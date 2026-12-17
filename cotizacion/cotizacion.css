@@ -973,3 +973,13 @@ body.pagina-cotizacion { background: var(--papel); color: var(--tinta); padding-
 @media print { .cq-opciones, .cq-modal { display: none; } }
 .cq-barra__num { color: rgba(255, 255, 255, .72); font-size: .8rem; font-weight: 600; white-space: nowrap; }
 @media (max-width: 420px) { .cq-barra__num { display: none; } }
+
+/* ---------- Página de paquete o salida en grupo (/paquete/) ---------- */
+.cq-paq-precio { display: flex; flex-direction: column; align-items: flex-start; padding: 1.2rem 0 1rem; line-height: 1.1; }
+.cq-paq-precio span { color: var(--suave); font-size: .9rem; font-weight: 600; }
+.cq-paq-precio strong { font: 800 clamp(2.2rem, 6vw, 3rem)/1.05 var(--f-display); letter-spacing: -.02em; color: var(--tinta); font-variant-numeric: tabular-nums; margin: .15rem 0; }
+.cq-paq-datos { margin: 0; display: grid; gap: 0; }
+.cq-paq-datos div { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-top: 1px dotted var(--linea); }
+.cq-paq-datos dt { color: var(--suave); }
+.cq-paq-datos dd { margin: 0; font-weight: 700; text-align: right; }
+.cq-paq-nota { margin: 1rem 0 0; font-size: .9rem; color: var(--suave); }

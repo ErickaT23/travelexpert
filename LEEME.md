@@ -134,11 +134,20 @@ En cada cotización, la sección **Pagos y pendientes** (solo la ves tú) lleva 
 
 **Clima:** lo da una función pequeña de Cloudflare (`functions/api/clima.js`) que consulta a MET Norway (yr.no). Su servicio es gratis también para negocios, pide identificarse y citar la fuente, y eso ya está hecho. Cloudflare Pages la publica sola con tu repo; no hay que configurar nada. El pronóstico aparece unos 10 días antes de la salida; antes, tu cliente ve tu texto de "Qué clima esperar". Al guardar, su link se actualiza; "Desactivar" lo apaga. En viajes de grupo no se muestran pagos, porque el link lo comparten todos.
 
+**Paquetes y salidas en grupo (en tu web):** en el panel, **Paquetes**. Ahí creas:
+- **Nuevo paquete:** un viaje armado con precio "desde" por persona; las fechas son opcionales ("Tú eliges las fechas"). No es de ningún cliente, no cuenta en tus cotizaciones ni en tus números y lleva su propia numeración (P-001).
+- **Nueva salida en grupo:** un viaje de grupo normal (con cupos, precio por persona, reserva y participantes en "Pagos y pendientes"). Sí cuenta como negocio.
+Se editan con el mismo editor de siempre: fotos, vuelos, hotel, tours, día a día y qué incluye. En la sección **Publicar en la web** activas "Mostrar en la web" y pones el precio desde, una frase corta, el orden y, si quieres, el día en que se oculta solo. Una salida en grupo se oculta sola el día que sale, y cuando se llenan los cupos dice "Agotado".
+Desde la lista de Paquetes puedes mostrar u ocultar, copiar el link, **duplicar** (para la salida de cada dos meses: duplicas la anterior, cambias fechas y precio y la activas) y, en los paquetes, **usar para un cliente** (crea una cotización normal con todo cargado).
+En la página principal solo salen las **salidas en grupo**, en la sección "Próximas salidas", después de Servicios. El botón "Ver próximas salidas" de la tarjeta de Viajes en grupo (y "Salidas" en el menú) lleva ahí. Si no hay ninguna salida publicada, la sección muestra "Estamos armando las próximas salidas en grupo" con un botón a WhatsApp (su mensaje se cambia en Mi negocio). Los **paquetes** no salen en la página principal: tienen su página propia para compartir por link.
+
+**Arma tu paquete:** el botón "Diseñar mi viaje" de la tarjeta de Paquetes personalizados abre un armador en 4 pasos (solo aparece al dar clic; también se abre con el link travelexpertgt.com/#arma-tu-paquete, útil para Instagram). La persona elige destino (o "ayúdenme a elegir"), mes o fechas, noches, adultos y niños con su edad, qué incluir (vuelos desde Guatemala, hotel y su tipo, traslados, tours, seguro, renta de auto), su estilo de viaje y un presupuesto aproximado. Al final se abre WhatsApp con la solicitud ordenada para ti. No calcula precios. El saludo del mensaje se cambia en Mi negocio ("Arma tu paquete: saludo de la solicitud"). Siempre manda a WhatsApp, al número que pongas en **Mi negocio** (si aún no lo pusiste, WhatsApp se abre para que la persona elija a quién mandarlo, así que llénalo antes de anunciarlo). Arriba del armador hay un pase de abordar que se va llenando mientras eligen: el destino cambia como pantalla de aeropuerto y el avión avanza con cada paso. Cada viaje tiene su página (travelexpertgt.com/paquete/?id=...) con botón a WhatsApp: "Lo quiero" en paquetes y "Aparta tu lugar" en grupos. Al compartir ese link en WhatsApp sale con su foto, nombre y precio (lo hace `functions/paquete/_middleware.js`).
+
 **Si editas desde dos aparatos:** si una cotización cambió en otro dispositivo después de que la abriste, el panel te avisa antes de guardar para que no borres esos cambios.
 
 **Respaldo:** en Ajustes, "Descargar respaldo" baja todo en un archivo. Hazlo seguido. "Restaurar un respaldo" lo vuelve a cargar; sirve para pasar lo que hiciste en modo demo a Firebase.
 
-Si cambias algo de las reglas de seguridad, vuelve a pegar `firebase/firestore.rules` en Firestore > Reglas y dale Publicar. **Mi negocio y Mi viaje necesitan las reglas de diciembre 2026** (las que traen `match /sitio/` y `match /viajes/`): si al guardar te dice que no tienes permiso, vuelve a pegarlas.
+Si cambias algo de las reglas de seguridad, vuelve a pegar `firebase/firestore.rules` en Firestore > Reglas y dale Publicar. **Mi negocio, Mi viaje y Paquetes necesitan las reglas de diciembre 2026** (las que traen `match /sitio/`, `match /viajes/` y `match /paquetes/`): si al guardar te dice que no tienes permiso, o la sección de paquetes no aparece en tu web, vuelve a pegarlas.
 
 ---
 
@@ -165,7 +174,7 @@ Cada parte vive en su propia carpeta. Todas quedan en el mismo dominio.
 index.html            Página principal (tiene que quedarse en la raíz)
 web/                  Todo lo de la página principal
   css/                  Estilos de cada sección
-  js/                   Animaciones; destinos.js = países del pasaporte
+  js/                   Animaciones; destinos.js = países del pasaporte; paquetes.js = próximas salidas; arma.js = Arma tu paquete
   img/                  Foto de portada y fotos de servicios
 cotizacion/           Lo que ve tu cliente (travelexpertgt.com/cotizacion/?id=...)
   index.html            Plantilla (la llena la base de datos)
@@ -175,9 +184,12 @@ admin/                Tu panel privado (travelexpertgt.com/admin)
   index.html, admin.css, admin.js
   crm.js                Inicio, seguimiento, clientes, pagos, contabilidad, proveedores y reportes
   negocio.js            Mi negocio (WhatsApp, redes y textos de la web)
+  paquetes.js           Paquetes y salidas en grupo que se ven en tu web
   sugerencias.js        Sugerencias, itinerario y "qué incluye" automáticos
   ideas.js              Ideas por destino para cada día del itinerario
 viaje/                Mi viaje: lo que ve el cliente que ya compró (travelexpertgt.com/viaje/?id=...)
+paquete/              Página de cada paquete o salida en grupo (travelexpertgt.com/paquete/?id=...)
+functions/paquete/_middleware.js   Pone la foto, el nombre y el precio de cada paquete al compartir su link
 functions/api/clima.js   Pronóstico del clima para Mi viaje (función de Cloudflare)
 compartido/           Lo que usan las tres partes
   js/config.js          <- datos de Firebase (WhatsApp y redes van en Mi negocio)
@@ -196,4 +208,6 @@ sitemap.xml           La lista de páginas públicas para Google
 _headers              Cabeceras de seguridad que agrega Cloudflare Pages
 404.html              La página que sale cuando un link no existe
 web/img/compartir.jpg La imagen que se ve al compartir tus links en WhatsApp y redes
+favicon.ico           El ícono de la pestaña del navegador
+compartido/img/apple-touch-icon.png   El ícono si alguien guarda tu web en la pantalla de su iPhone
 ```

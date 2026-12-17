@@ -101,6 +101,15 @@
     for (var i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
     return s;
   };
+  /* Página pública de un paquete o salida en grupo */
+  TE.linkPaquete = function (slug) {
+    var local = TE.modoDemo || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === "file:";
+    if (local) {
+      var base = location.href.replace(/\/admin\/.*$/, "/").replace(/[^/]*$/, "");
+      return base + "paquete/index.html#" + encodeURIComponent(slug);
+    }
+    return (C.SITE_URL || location.origin).replace(/\/$/, "") + "/paquete/?id=" + encodeURIComponent(slug);
+  };
   TE.linkCotizacion = function (slug) {
     var local = TE.modoDemo || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === "file:";
     if (local) {
@@ -145,16 +154,57 @@
   function leerDemo() {
     try {
       var raw = localStorage.getItem(CLAVE_DEMO);
-      if (raw) return JSON.parse(raw);
+      if (raw) return conPaquetesEjemplo(JSON.parse(raw));
     } catch (e) {}
     var semilla = TE.ejemplo ? [TE.ejemplo(), TE.ejemploConfirmada(), TE.ejemploGrupo()] : [];
     try { guardarDemo(semilla); } catch (e) {}
-    return semilla;
+    return conPaquetesEjemplo(semilla);
   }
+  /* Modo demo: la primera vez que llega esta versión se suman los paquetes de ejemplo */
+  function conPaquetesEjemplo(lista) {
+    try {
+      if (localStorage.getItem("te_paquetes_semilla_v1") || !TE.ejemploPaquete) return lista;
+      localStorage.setItem("te_paquetes_semilla_v1", "1");
+      if (!lista.some(TE.esPaquete)) {
+        lista.push(TE.ejemploPaquete());
+        var g = lista.find(function (q) { return q.id === "ejemplo-grupo"; });
+        if (g) TE.publicarGrupoEjemplo(g);
+        guardarDemo(lista);
+      }
+    } catch (e) {}
+    return lista;
+  }
+  /* Modo demo: copia de lo que la web vería en Firestore (paquetes/{slug}) */
+  var CLAVE_PAQ_DEMO = "te_paquetes_demo";
+  function docPaquete(q) {
+    var v = TE.vistaPaquete(q);
+    var tarjeta = {};
+    ["slug", "tipo", "numero", "titulo", "destino", "frase", "foto", "desde", "moneda", "salida", "regreso", "noches", "cupos", "libres", "orden", "ocultar_el"].forEach(function (k) { tarjeta[k] = v[k]; });
+    tarjeta.titulo = v.titulo || "";
+    return { slug: q.slug, cid: q.id, visible: v.visible, orden: v.orden, tarjeta: JSON.stringify(tarjeta), json: JSON.stringify(v), updated_at: v.updated_at };
+  }
+  function espejoPaquetesDemo(lista) {
+    try {
+      var o = {};
+      lista.filter(TE.enWeb).forEach(function (q) { if (q.slug) o[q.slug] = docPaquete(q); });
+      localStorage.setItem(CLAVE_PAQ_DEMO, JSON.stringify(o));
+    } catch (e) {}
+  }
+  /* Firestore: la copia pública del paquete existe mientras sea paquete o salida en grupo publicable */
+  async function sincronizarPaquete(db, q, slugAnterior, borrar) {
+    if (slugAnterior && slugAnterior !== q.slug) { try { await db.collection("paquetes").doc(slugAnterior).delete(); } catch (e) {} }
+    if (!q.slug) return;
+    var ref = db.collection("paquetes").doc(q.slug);
+    if (!borrar && TE.enWeb(q)) await ref.set(docPaquete(q));
+    else { try { var ex = await ref.get(); if (ex.exists && ex.data().cid === q.id) await ref.delete(); } catch (e) {} }
+  }
+  function desdeDocPaquete(x) { try { return x && x.json ? JSON.parse(x.json) : null; } catch (e) { return null; } }
+
   var SIN_ESPACIO = "El navegador se quedó sin espacio para el modo demo y no guardó. Quita algunas fotos o conecta Firebase.";
   function guardarDemo(lista) {
     try { localStorage.setItem(CLAVE_DEMO, JSON.stringify(lista)); }
     catch (e) { throw new Error(SIN_ESPACIO); }
+    espejoPaquetesDemo(lista);
   }
 
   /* ---------- sesión ---------- */
@@ -199,7 +249,15 @@
 
   /* ---------- cotizaciones ---------- */
   TE.db = {
+    /* Tus cotizaciones (sin los paquetes de la web) */
     listar: async function () {
+      return (await this.listarTodo()).filter(function (q) { return !TE.esPaquete(q); });
+    },
+    /* Paquetes y salidas en grupo publicables, para la sección Paquetes del panel */
+    listarPaquetes: async function () {
+      return (await this.listarTodo()).filter(TE.enWeb);
+    },
+    listarTodo: async function () {
       if (TE.modoDemo) {
         return leerDemo().sort(function (a, b) { return (b.updated_at || "").localeCompare(a.updated_at || ""); })
           .map(function (q) { q._version = q.updated_at; return q; });
@@ -275,6 +333,7 @@
         await pubRef.set(pubNueva);
       } else { try { await pubRef.delete(); } catch (e) {} }
       try { await sincronizarViaje(db, q); } catch (e) { console.error(e); q._viajeError = true; }
+      try { await sincronizarPaquete(db, q, slugAnterior); } catch (e) { console.error(e); q._webError = true; }
       q._version = q.updated_at;
       return JSON.parse(JSON.stringify(q));
     },
@@ -289,6 +348,7 @@
       await ref.delete();
       if (d.exists && d.data().slug) { try { await f.db.collection("publicas").doc(d.data().slug).delete(); } catch (e) {} }
       if (d.exists) { try { await sincronizarViaje(f.db, d.data(), true); } catch (e) {} }
+      if (d.exists) { try { await sincronizarPaquete(f.db, d.data(), null, true); } catch (e) {} }
     },
 
     reg: {
@@ -460,6 +520,30 @@
       try {
         var d = await f.db.collection("viajes").doc(token).get();
         return d.exists ? d.data() : null;
+      } catch (e) { return null; }
+    },
+    /* Paquetes visibles en la web, como los ve cualquier persona */
+    paquetesPublicos: async function () {
+      if (TE.modoDemo) {
+        var o = {}; try { leerDemo(); o = JSON.parse(localStorage.getItem(CLAVE_PAQ_DEMO) || "{}"); } catch (e) {}
+        return Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x.visible; }).map(desdeDocPaquete).filter(Boolean);
+      }
+      var f = await fb(false);
+      try { return (await f.db.collection("paquetes").where("visible", "==", true).get()).docs.map(function (d) { return desdeDocPaquete(d.data()); }).filter(Boolean); }
+      catch (e) { return []; }
+    },
+    paquete: async function (slug) {
+      if (TE.modoDemo) {
+        var o = {}; try { leerDemo(); o = JSON.parse(localStorage.getItem(CLAVE_PAQ_DEMO) || "{}"); } catch (e) {}
+        return desdeDocPaquete(o[slug]);
+      }
+      var f = await fb(false);
+      try { var d = await f.db.collection("paquetes").doc(slug).get(); if (d.exists) return desdeDocPaquete(d.data()); } catch (e) {}
+      // Vista previa de un paquete oculto: solo con sesión en el panel
+      try {
+        var u = await usuarioActual(); if (!u) return null;
+        var r = await f.db.collection("cotizaciones").where("slug", "==", slug).limit(1).get();
+        return r.empty || !TE.enWeb(r.docs[0].data()) ? null : TE.vistaPaquete(r.docs[0].data());
       } catch (e) { return null; }
     },
     porSlug: async function (slug) {

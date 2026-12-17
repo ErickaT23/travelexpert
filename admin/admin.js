@@ -155,6 +155,7 @@
   /* ---------- vistas ---------- */
   /* ---------- Íconos del panel ---------- */
   var I = {
+    paquete: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.2V5a1.5 1.5 0 0 1 1.5-1.5h7.2l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-7.1 7.1a1.5 1.5 0 0 1-2.1 0z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r="1.6" fill="currentColor"/></svg>',
     lista: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
     ajustes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
@@ -187,10 +188,11 @@
   TE.panel = {
     raiz: raiz, esc: esc, toast: toast, dialogo: dialogo, I: I, abrir: abrir, fechaCorta: fechaCorta,
     marco: function () { return marco.apply(null, arguments); },
-    cotizaciones: function () { return cache; },
+    cotizaciones: function () { return cache.filter(function (q) { return !TE.esPaquete(q); }); },
     setCotizaciones: function (l) { cache = l; },
     setSucio: function (v) { sucio = !!v; },
-    campo: function () { return campo.apply(null, arguments); }
+    campo: function () { return campo.apply(null, arguments); },
+    guardarCopia: async function (q) { await TE.db.guardar(q); if (!TE.esPaquete(q)) cache.unshift(JSON.parse(JSON.stringify(q))); return q; }
   };
 
   /* Marco del panel: menú lateral en compu y barra de pestañas abajo en celular */
@@ -204,7 +206,7 @@
         '<a class="app-nueva" href="#/nueva">' + I.mas + "<span>Nueva cotización</span></a>" +
         '<nav class="app-nav" aria-label="Panel">' +
           item("#/", "inicio", I.inicio, "Inicio") + item("#/seguimiento", "seguimiento", I.tablero, "Seguimiento") + item("#/clientes", "clientes", I.clientes, "Clientes") +
-          item("#/cotizaciones", "lista", I.lista, "Cotizaciones") + item("#/pagos", "pagos", I.pagos, "Pagos") + item("#/contabilidad", "contabilidad", I.libro, "Contabilidad") +
+          item("#/cotizaciones", "lista", I.lista, "Cotizaciones") + item("#/paquetes", "paquetes", I.paquete, "Paquetes") + item("#/pagos", "pagos", I.pagos, "Pagos") + item("#/contabilidad", "contabilidad", I.libro, "Contabilidad") +
           item("#/proveedores", "proveedores", I.proveedor, "Proveedores") + item("#/reportes", "reportes", I.reportes, "Reportes") +
           item("#/negocio", "negocio", I.negocio, "Mi negocio") + item("#/ajustes", "ajustes", I.ajustes, "Ajustes") + "</nav>" +
         '<div class="app-lado__pie">' +
@@ -222,8 +224,8 @@
         item("#/seguimiento", "seguimiento", I.tablero, "Seguimiento") +
         '<a class="app-tabs__nueva" href="#/nueva" aria-label="Nueva cotización">' + I.mas + "</a>" +
         item("#/cotizaciones", "lista", I.lista, "Cotizaciones") +
-        '<details class="app-mas' + (/^(clientes|pagos|contabilidad|proveedores|reportes|negocio|ajustes)$/.test(activo) ? " activo" : "") + '"><summary class="app-nav__item">' + I.puntos + "<span>Más</span></summary>" +
-          '<div class="app-mas__menu">' + item("#/clientes", "clientes", I.clientes, "Clientes") + item("#/pagos", "pagos", I.pagos, "Pagos") +
+        '<details class="app-mas' + (/^(clientes|paquetes|pagos|contabilidad|proveedores|reportes|negocio|ajustes)$/.test(activo) ? " activo" : "") + '"><summary class="app-nav__item">' + I.puntos + "<span>Más</span></summary>" +
+          '<div class="app-mas__menu">' + item("#/clientes", "clientes", I.clientes, "Clientes") + item("#/paquetes", "paquetes", I.paquete, "Paquetes") + item("#/pagos", "pagos", I.pagos, "Pagos") +
             item("#/contabilidad", "contabilidad", I.libro, "Contabilidad") + item("#/proveedores", "proveedores", I.proveedor, "Proveedores") +
             item("#/reportes", "reportes", I.reportes, "Reportes") + item("#/negocio", "negocio", I.negocio, "Mi negocio") + item("#/ajustes", "ajustes", I.ajustes, "Ajustes de pago") + "</div></details>" +
       "</nav>" +
@@ -270,7 +272,9 @@
     var d = q.datos || {};
     return d.portada || ((d.hoteles || []).map(function (h) { return (h.fotos || [])[0]; }).filter(Boolean)[0]) || "";
   }
+  function linkDe(q) { return TE.esPaquete(q) ? TE.linkPaquete(q.slug) : TE.linkCotizacion(q.slug); }
   function linkWhatsApp(q) {
+    if (TE.esPaquete(q)) return "https://wa.me/?text=" + encodeURIComponent("Mira este viaje: " + (q.titulo || "") + " " + TE.linkPaquete(q.slug));
     var texto = "Hola" + (q.cliente ? " " + q.cliente : "") + ", aquí está tu cotización" + (q.titulo ? " de " + q.titulo : "") + ": " + TE.linkCotizacion(q.slug);
     return "https://wa.me/?text=" + encodeURIComponent(texto);
   }
@@ -280,6 +284,7 @@
     raiz.innerHTML = marco('<main class="tab"><p class="cargando">Cargando cotizaciones…</p></main>', "lista");
     try { cache = await TE.db.listar(); }
     catch (e) { console.error(e); toast("No se pudieron cargar las cotizaciones.", "error"); cache = []; }
+    cache = cache.filter(function (q) { return !TE.esPaquete(q); });
     cache.sort(function (a, b) { return String(b.updated_at || "").localeCompare(String(a.updated_at || "")); });
     pintarLista();
   }
@@ -373,27 +378,30 @@
     var sec = {}; TE.SECCIONES.forEach(function (s) { sec[s[0]] = true; });
     d.secciones = Object.assign(sec, d.secciones || {});
     var est = Object.keys(TE.ESTADOS).map(function (k) { return [k, TE.ESTADOS[k]]; });
+    var esPaq = TE.esPaquete(q);
+    SECS = secsPara(q);
 
     seccionActiva = "datos";
     vistaLista_ = false;
     raiz.innerHTML =
       '<div class="ed">' +
         '<header class="ed-barra">' +
-          '<a class="ed-volver" href="#/cotizaciones" aria-label="Volver a tus cotizaciones">' + I.atras + "<span>Cotizaciones</span></a>" +
-          '<div class="ed-titulo"><strong data-ed-titulo>' + esc(q.titulo || (esNueva ? "Nueva cotización" : "Sin título")) + "</strong>" +
+          (esPaq ? '<a class="ed-volver" href="#/paquetes" aria-label="Volver a tus paquetes">' + I.atras + "<span>Paquetes</span></a>"
+            : '<a class="ed-volver" href="#/cotizaciones" aria-label="Volver a tus cotizaciones">' + I.atras + "<span>Cotizaciones</span></a>") +
+          '<div class="ed-titulo"><strong data-ed-titulo>' + esc(q.titulo || (esNueva ? (esPaq ? "Nuevo paquete" : TE.esGrupo(d) ? "Nueva salida en grupo" : "Nueva cotización") : "Sin título")) + "</strong>" +
             '<span class="ed-sub"><span class="ed-num" data-ed-num>' + esc(TE.numeroTxt(q)) + "</span>" +
             '<span class="ed-guardado' + (esNueva ? " ed-guardado--pendiente" : "") + '" data-ed-guardado>' + (esNueva ? "Sin guardar" : "Todo guardado") + "</span></span></div>" +
           '<div class="ed-acciones">' +
-            campo("Estado", "estado", { tipo: "select", opciones: est, clase: "campo--estado" }) +
+            (esPaq ? "" : campo("Estado", "estado", { tipo: "select", opciones: est, clase: "campo--estado" })) +
             '<button type="button" class="boton boton--borde boton--chico ed-ancho" data-copiar-actual>' + I.link + "<span>Copiar link</span></button>" +
             '<button type="button" class="boton boton--principal boton--chico" data-guardar>Guardar</button>' +
             '<details class="ed-mas"><summary aria-label="Más opciones">' + I.puntos + "</summary>" +
               '<div class="ed-mas__menu">' +
                 '<button type="button" data-copiar-actual>' + I.link + "Copiar link</button>" +
                 '<button type="button" data-wa-actual>' + I.wa + "Enviar por WhatsApp</button>" +
-                '<button type="button" data-ver>' + I.abrir + "Abrir como cliente</button>" +
+                '<button type="button" data-ver>' + I.abrir + (esPaq ? "Ver en la web" : "Abrir como cliente") + "</button>" +
                 (esNueva ? "" : '<button type="button" data-duplicar-actual>' + I.copia + "Duplicar</button>" +
-                  '<button type="button" class="peligro" data-eliminar>' + I.cerrar + "Eliminar cotización</button>") +
+                  '<button type="button" class="peligro" data-eliminar>' + I.cerrar + (esPaq ? "Eliminar paquete" : "Eliminar cotización") + "</button>") +
               "</div></details>" +
           "</div>" +
         "</header>" +
@@ -402,20 +410,20 @@
           '<main class="ed-form">' +
             '<div class="ed-sec-cab" data-sec-cab></div>' +
         '<section class="bloque" id="b-datos"><h2>Datos del viaje</h2>' +
-          '<div class="solo-cel">' + campo("Estado de la cotización", "estado", { tipo: "select", opciones: est, ayuda: "En borrador tu cliente aún no puede abrir el link." }) + "</div>" +
+          (esPaq ? "" : '<div class="solo-cel">' + campo("Estado de la cotización", "estado", { tipo: "select", opciones: est, ayuda: "En borrador tu cliente aún no puede abrir el link." }) + "</div>") +
           '<div class="rejilla">' +
-          campo("Nombre del viaje", "titulo", { ph: "Ej: Cancún en familia", clase: "ancho-2", sug: "titulo" }) +
-          campo("Cliente", "cliente", { ph: "Ej: Familia López", sug: "cliente" }) +
+          campo(esPaq ? "Nombre del paquete" : "Nombre del viaje", "titulo", { ph: esPaq ? "Ej: Cancún todo incluido" : "Ej: Cancún en familia", clase: "ancho-2", sug: "titulo" }) +
+          (esPaq ? "" : campo(TE.esGrupo(d) ? "Nombre del grupo" : "Cliente", "cliente", { ph: TE.esGrupo(d) ? "Ej: Grupo Perú marzo" : "Ej: Familia López", sug: "cliente" })) +
           campo("Destino", "datos.destino", { ph: "Ej: Cancún, México", sug: "destino" }) +
-          campo("Fecha de salida", "datos.salida", { tipo: "date" }) +
-          campo("Fecha de regreso", "datos.regreso", { tipo: "date" }) +
+          campo(esPaq ? "Fecha de salida (opcional)" : "Fecha de salida", "datos.salida", { tipo: "date" }) +
+          campo(esPaq ? "Fecha de regreso (opcional)" : "Fecha de regreso", "datos.regreso", { tipo: "date" }) +
           campo("Adultos", "datos.adultos", { tipo: "number", num: true }) +
           campo("Niños", "datos.ninos", { tipo: "number", num: true }) +
           campo("Infantes", "datos.infantes", { tipo: "number", num: true }) +
           campoFotos("datos.portada", { una: true, etiqueta: "Foto de portada (opcional)", clase: "ancho-3", ayuda: "Una foto del destino. Si no pones ninguna, la portada sale en color morado." }) +
           campo("Mensaje de bienvenida (opcional)", "datos.intro", { tipo: "textarea", filas: 2, clase: "ancho-3", sug: "intro" }) +
-          '<div class="campo ancho-3"><label for="slug">Link de la cotización</label>' +
-            '<div class="slug"><span class="slug__base">' + esc(TE.linkCotizacion("").replace(/(\?id=|\/c\/)$/, "$1")) + '</span><input id="slug" data-ruta="slug" value="' + esc(q.slug) + '"></div>' +
+          '<div class="campo ancho-3"><label for="slug">' + (esPaq ? "Link del paquete" : "Link de la cotización") + '</label>' +
+            '<div class="slug"><span class="slug__base">' + esc((esPaq ? TE.linkPaquete("") : TE.linkCotizacion("")).replace(/(\?id=|\/c\/)$/, "$1")) + '</span><input id="slug" data-ruta="slug" value="' + esc(q.slug) + '"></div>' +
             '<p class="ayuda">Se arma solo con el nombre del viaje. Puedes cambiarlo; usa letras, números y guiones.</p></div>' +
         "</div></section>" +
 
@@ -436,6 +444,7 @@
         "</section>" +
         '<section class="bloque" id="b-operacion"><h2>Pagos y pendientes</h2></section>' +
         '<section class="bloque" id="b-viaje"></section>' +
+        '<section class="bloque" id="b-web"></section>' +
 
             '<div class="ed-pasos" data-pasos></div>' +
           "</main>" +
@@ -454,7 +463,7 @@
       "</div>";
 
     vistaPreviaLista = false;
-    pintarSecciones(); pintarVuelos(); pintarHoteles(); pintarTraslados(); pintarTours(); pintarItinerario(); pintarIncluye(); pintarPrecio(); pintarPago(); pintarOperacion(); pintarViaje(); aplicarSecciones();
+    pintarSecciones(); pintarVuelos(); pintarHoteles(); pintarTraslados(); pintarTours(); pintarItinerario(); pintarIncluye(); pintarPrecio(); pintarPago(); pintarOperacion(); pintarViaje(); pintarWeb(); aplicarSecciones();
     cargarClientesEditor();
     irSeccion(/[?&]sec=operacion/.test(location.hash) ? "operacion" : "datos", true);
     ajustarVista();
@@ -681,7 +690,7 @@
 
   /* ---------- Editor por secciones ---------- */
   var seccionActiva = "datos", vistaLista_ = false, vistaPreviaLista = false, tVista = null, tNav = null;
-  var SECS = [
+  var SECS_BASE = [
     ["datos", "Datos del viaje", "b-datos", "Nombre, cliente, fechas, viajeros, foto de portada y link."],
     ["secciones", "Qué se muestra", "b-secciones", "Elige qué partes de la cotización aparecen."],
     ["vuelos", "Vuelos", "b-vuelos", "Un vuelo por cada tramo: ida, conexiones y regreso."],
@@ -696,6 +705,22 @@
     ["operacion", "Pagos y pendientes", "b-operacion", "Solo para ti: cliente, cobros, pagos a proveedores y check-list del viaje."],
     ["viaje", "Mi viaje (cliente)", "b-viaje", "Cuando compre: un link con sus códigos de reserva, pagos, documentos y contactos."]
   ];
+  var SEC_WEB = ["web", "Publicar en la web", "b-web", "Muéstralo en travelexpertgt.com con su precio desde y su página propia."];
+  var SECS = SECS_BASE;
+  /* Un paquete no tiene cliente, pagos ni Mi viaje; un paquete o una salida en grupo se publican en la web */
+  function secsPara(q) {
+    if (TE.esPaquete(q)) {
+      var l = SECS_BASE.filter(function (s) { return s[0] !== "operacion" && s[0] !== "viaje"; });
+      l.splice(1, 0, SEC_WEB);
+      return l;
+    }
+    if (TE.esGrupo(q.datos)) {
+      var g = SECS_BASE.slice(), i = g.findIndex(function (s) { return s[0] === "operacion"; });
+      g.splice(i, 0, SEC_WEB);
+      return g;
+    }
+    return SECS_BASE;
+  }
   var ICO_SEC = {
     datos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
     secciones: I.ojo,
@@ -709,6 +734,7 @@
     pago: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M2.5 9.5h19M6 15h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     nota: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="1.9"/></svg>',
     operacion: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 4V2.8h6V4M8.5 12.5l2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    web: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
     viaje: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 7V5.3A1.3 1.3 0 0 1 10.3 4h3.4A1.3 1.3 0 0 1 15 5.3V7M8 7v12.5M16 7v12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
   };
   /* Estado de cada sección para el menú: lista, vacía, oculta o le falta algo */
@@ -716,12 +742,18 @@
     var d = actual.datos, sec = d.secciones || {};
     var cuenta = function (arr, campo) { return (arr || []).filter(function (x) { return campo ? x[campo] : true; }).length; };
     if (k === "datos") {
-      var faltan = [!String(actual.titulo || "").trim() && "nombre", !d.destino && "destino", !d.salida && "fecha de salida"].filter(Boolean);
+      var faltan = [!String(actual.titulo || "").trim() && "nombre", !d.destino && "destino", !d.salida && !TE.esPaquete(actual) && "fecha de salida"].filter(Boolean);
       return faltan.length ? { estado: "falta", texto: "Falta: " + faltan.join(", ") } : { estado: "ok" };
     }
     if (k === "secciones") {
       var vis = TE.SECCIONES.filter(function (s) { return sec[s[0]] !== false; }).length;
       return { estado: "ok" };
+    }
+    if (k === "web") {
+      var vw = TE.vistaPaquete(actual), w = TE.webDe(actual);
+      if (!w.activo) return { estado: "vacia" };
+      if (!vw.desde) return { estado: "falta", texto: "Falta el precio desde" };
+      return vw.visible ? { estado: "ok" } : { estado: "falta", texto: "Ya no se ve: revisa las fechas" };
     }
     if (sec[k] === false) return { estado: "oculta", texto: "Oculta para el cliente" };
     var n = 0;
@@ -732,6 +764,7 @@
     if (k === "itinerario") n = (d.itinerario || []).filter(function (x) { return x.titulo || x.detalle; }).length;
     if (k === "incluye") n = TE.lineasTexto(d.incluye).length;
     if (k === "precio") return TE.totales(d).total ? { estado: "ok" } : { estado: "falta", texto: "Falta el precio" };
+    if (k === "pago" && TE.esPaquete(actual) && !(d.pago || {}).vigencia) return { estado: "vacia" };
     if (k === "pago") { var p = d.pago || {}; return p.vigencia ? (p.vigencia < TE.hoyISO() && actual.estado !== "aceptada" ? { estado: "falta", texto: "El precio ya venció" } : { estado: "ok" }) : (p.anticipo_monto || p.anticipo_pct || p.anticipo_viajero || p.formas || p.condiciones ? { estado: "falta", texto: "Falta la vigencia" } : { estado: "vacia" }); }
     if (k === "nota") return d.nota ? { estado: "ok" } : { estado: "vacia" };
     if (k === "viaje") {
@@ -751,6 +784,7 @@
   function pintarNav() {
     var nav = raiz.querySelector("[data-ed-nav]");
     if (!nav || !actual) return;
+    SECS = secsPara(actual);
     nav.innerHTML = SECS.map(function (s) {
       var e = estadoSeccion(s[0]);
       var marca = e.estado === "ok" ? '<i class="ed-nav__marca ed-nav__marca--ok">' + I.ok + "</i>"
@@ -806,7 +840,7 @@
     tVista = setTimeout(function () {
       var fr = raiz.querySelector(".ed-vista iframe");
       if (!fr || !vistaPreviaLista || !actual || actual._ajustes || !fr.contentWindow) return;
-      fr.contentWindow.postMessage({ tipo: "te-vista", q: TE.vistaCliente(actual), ir: ir || null }, location.origin === "null" ? "*" : location.origin);
+      fr.contentWindow.postMessage({ tipo: "te-vista", q: TE.esPaquete(actual) ? TE.vistaPaquete(actual) : TE.vistaCliente(actual), ir: ir || null }, location.origin === "null" ? "*" : location.origin);
     }, ir ? 30 : 380);
   }
   function ajustarVista() {
@@ -826,7 +860,7 @@
     var g = raiz.querySelector("[data-ed-guardado]");
     if (g && sucio) { g.textContent = "Cambios sin guardar"; g.className = "ed-guardado ed-guardado--pendiente"; }
     clearTimeout(tNav);
-    tNav = setTimeout(function () { pintarNav(); if (raiz.querySelector("[data-sec-cab]") && document.activeElement && !raiz.querySelector("[data-sec-cab]").contains(document.activeElement)) pintarCabSeccion(); }, 250);
+    tNav = setTimeout(function () { pintarNav(); pintarEstadoWeb(); if (raiz.querySelector("[data-sec-cab]") && document.activeElement && !raiz.querySelector("[data-sec-cab]").contains(document.activeElement)) pintarCabSeccion(); }, 250);
     enviarVista();
   }
   window.addEventListener("message", function (e) {
@@ -1251,6 +1285,43 @@
   }
 
   /* ---------- Mi viaje: link para el cliente que ya compró ---------- */
+  /* ---------- Publicar en la web (paquetes y salidas en grupo) ---------- */
+  function pintarWeb() {
+    var b = document.getElementById("b-web");
+    if (!b || !actual) return;
+    if (!TE.esPaquete(actual) && !TE.esGrupo(actual.datos)) { b.innerHTML = ""; return; }
+    var w = TE.webDe(actual), d = actual.datos, grupo = !TE.esPaquete(actual);
+    var m = (d.precios && d.precios.moneda) || "USD";
+    var calc = grupo ? TE.precioGrupo(d) : Math.round(TE.totales(d).total / (TE.viajeros(d) || 1) * 100) / 100;
+    b.innerHTML = '<h2>Publicar en la web</h2>' +
+      '<div class="web-pub">' +
+        campo("Mostrar en la web", "datos.interno.web.activo", { tipo: "check" }) +
+        '<div class="rejilla">' +
+          campo("Precio desde, por persona", "datos.interno.web.desde", { tipo: "number", num: true, ph: calc ? String(calc) : "Ej: 899",
+            ayuda: "Sale en la tarjeta como “Desde " + esc(m) + " …”." + (calc ? " Si lo dejas vacío uso " + esc(TE.dinero(calc, m)) + (grupo ? ", el precio por persona del grupo." : ", el precio de tu cotización entre " + (TE.viajeros(d) || 1) + " viajeros.") : "") }) +
+          campo("Ocultar solo el", "datos.interno.web.ocultar_el", { tipo: "date", ayuda: grupo ? "Opcional. Una salida en grupo se oculta sola el día que sale." : "Opcional. Útil cuando el precio tiene vigencia." }) +
+          campo("Orden en la web", "datos.interno.web.orden", { tipo: "number", num: true, ph: "1", ayuda: "El 1 sale primero." }) +
+          campo("Frase para la tarjeta", "datos.interno.web.frase", { clase: "ancho-3", ph: grupo ? "Ej: Salida desde Guatemala con tour leader" : "Ej: Hotel todo incluido, vuelos y dos tours", ayuda: "Una línea corta. El resto de la información sale de las demás secciones." }) +
+        "</div>" +
+        (grupo ? '<p class="ayuda">Los lugares libres se calculan con los cupos y los participantes que registras en Pagos y pendientes.</p>' : '<p class="ayuda">La foto, el día a día, el hotel, los vuelos y lo que incluye salen de las demás secciones de este paquete.</p>') +
+        '<div class="web-estado" data-web-estado></div>' +
+      "</div>";
+    pintarEstadoWeb();
+  }
+  function pintarEstadoWeb() {
+    var caja = raiz.querySelector("[data-web-estado]");
+    if (!caja || !actual) return;
+    var v = TE.vistaPaquete(actual), w = TE.webDe(actual);
+    var motivo = !w.activo ? "No se muestra en la web." : !actual.slug && !actual.titulo ? "Ponle nombre y guarda." :
+      v.visible ? (TE.esPaquete(actual) ? "Su página está activa. Los paquetes no salen en la página principal: comparte su link (por ejemplo en Instagram)." : "Se ve en Próximas salidas" + (v.libres === 0 ? ", como Agotado." : ".")) :
+      w.ocultar_el && w.ocultar_el < TE.hoyISO() ? "Ya no se ve: la fecha para ocultarlo pasó." : "Ya no se ve: la fecha de salida pasó.";
+    caja.className = "web-estado" + (v.visible ? " web-estado--ok" : "");
+    caja.innerHTML = "<p><b>" + esc(motivo) + "</b>" + (v.visible && v.libres != null ? " Quedan " + v.libres + " de " + v.cupos + " lugares." : "") + (v.visible && !v.desde ? " Falta el precio desde." : "") + "</p>" +
+      (actual.slug ? '<div class="web-estado__acc"><button type="button" class="boton boton--borde boton--chico" data-ver-web>' + I.abrir + "Ver en la web</button>" +
+        '<button type="button" class="boton boton--borde boton--chico" data-copiar-web>' + I.link + "Copiar link</button></div>" : "") +
+      (sucio ? '<p class="ayuda">Guarda para que los cambios lleguen a la web.</p>' : "");
+  }
+
   function pintarViaje() {
     var b = document.getElementById("b-viaje");
     if (!b || !actual || actual._ajustes) return;
@@ -2008,7 +2079,12 @@
     var vjG = actual.datos.interno && actual.datos.interno.viaje;
     if (vjG && vjG.activo) { var lugG = TE.infoIATA(codigoDestino()); vjG.lugar_clima = lugG && lugG.lat != null ? { lugar: lugG.ciudad, lat: lugG.lat, lon: lugG.lon } : null; }
     if (!+actual.datos.numero) {
-      try { var todas = await TE.db.listar(); actual.datos.numero = TE.siguienteNumero(todas.concat(cache)); } catch (e) { actual.datos.numero = TE.siguienteNumero(cache); }
+      if (TE.esPaquete(actual)) {
+        // Los paquetes llevan su propia numeración (P-001) y no gastan números de cotización
+        try { actual.datos.numero = TE.siguienteNumero((await TE.db.listarPaquetes()).filter(TE.esPaquete)); } catch (e) { actual.datos.numero = 1; }
+      } else {
+        try { var todas = await TE.db.listar(); actual.datos.numero = TE.siguienteNumero(todas.concat(cache)); } catch (e) { actual.datos.numero = TE.siguienteNumero(cache); }
+      }
     }
     try {
       var guardada;
@@ -2027,7 +2103,9 @@
       }
       var i = cache.findIndex(function (x) { return x.id === actual.id; });
       var limpia = JSON.parse(JSON.stringify(actual));
-      if (i >= 0) cache[i] = limpia; else cache.unshift(limpia);
+      if (TE.esPaquete(actual)) { if (i >= 0) cache.splice(i, 1); }
+      else if (i >= 0) cache[i] = limpia; else cache.unshift(limpia);
+      if (guardada._webError) toast("Se guardó, pero no se pudo actualizar en la web. Revisa tu conexión y vuelve a guardar.", "error");
       var g = raiz.querySelector("[data-ed-guardado]");
       if (g) { g.textContent = "Guardado"; g.className = "ed-guardado ed-guardado--ok"; }
       var nEl = raiz.querySelector("[data-ed-num]"); if (nEl) nEl.textContent = TE.numeroTxt(actual);
@@ -2314,14 +2392,14 @@
     if (t.hasAttribute("data-wa-actual")) {
       if (sucio) await guardar();
       if (sucio) return;
-      if (actual.estado === "borrador") toast("Ojo: está en borrador. Cámbiala a Enviada para que tu cliente la pueda abrir.");
+      if (actual.estado === "borrador" && !TE.esPaquete(actual)) toast("Ojo: está en borrador. Cámbiala a Enviada para que tu cliente la pueda abrir.");
       abrir(linkWhatsApp(actual)); return;
     }
     if (t.hasAttribute("data-duplicar-actual")) {
       if (sucio) await guardar();
       if (sucio) return;
       var copiaA = TE.duplicar(actual);
-      try { await TE.db.guardar(copiaA); cache.unshift(JSON.parse(JSON.stringify(copiaA))); toast("Duplicada. Ahora cambia los datos del nuevo cliente."); location.hash = "#/editar/" + encodeURIComponent(copiaA.id); }
+      try { await TE.panel.guardarCopia(copiaA); toast(TE.enWeb(copiaA) ? "Duplicado. Cambia las fechas y el precio, y actívalo en Publicar en la web." : "Duplicada. Ahora cambia los datos del nuevo cliente."); location.hash = "#/editar/" + encodeURIComponent(copiaA.id); }
       catch (err) { toast(err.message || "No se pudo duplicar.", "error"); }
       return;
     }
@@ -2527,14 +2605,21 @@
 
     if (t.hasAttribute("data-ver")) {
       if (sucio) await guardar();
-      if (!sucio) abrir(TE.linkCotizacion(actual.slug));
+      if (!sucio) abrir(linkDe(actual));
+      return;
+    }
+    if (t.hasAttribute("data-ver-web") || t.hasAttribute("data-copiar-web")) {
+      if (sucio) await guardar();
+      if (sucio) return;
+      if (t.hasAttribute("data-ver-web")) abrir(TE.linkPaquete(actual.slug));
+      else { await copiar(TE.linkPaquete(actual.slug)); toast(TE.vistaPaquete(actual).visible ? "Link copiado." : "Link copiado. Ojo: aún no se ve en la web."); }
       return;
     }
     if (t.hasAttribute("data-copiar-actual")) {
       if (sucio) await guardar();
       if (sucio) return;
-      await copiar(TE.linkCotizacion(actual.slug));
-      toast(actual.estado === "borrador" ? "Link copiado. Ojo: en borrador tu cliente aún no la puede ver." : "Link copiado. Pégalo en WhatsApp.");
+      await copiar(linkDe(actual));
+      toast(TE.esPaquete(actual) ? (TE.vistaPaquete(actual).visible ? "Link copiado." : "Link copiado. Ojo: aún no se ve en la web.") : actual.estado === "borrador" ? "Link copiado. Ojo: en borrador tu cliente aún no la puede ver." : "Link copiado. Pégalo en WhatsApp.");
       return;
     }
     if (t.hasAttribute("data-copiar")) {
@@ -2560,7 +2645,7 @@
         await TE.db.eliminar(actual.id); sucio = false;
         cache = cache.filter(function (x) { return x.id !== actual.id; });
         if (TE.panelVistas) await TE.panelVistas.alEliminar(actual.id);
-        toast("Cotización eliminada."); location.hash = "#/cotizaciones";
+        toast(TE.esPaquete(actual) ? "Paquete eliminado." : "Cotización eliminada."); location.hash = TE.esPaquete(actual) ? "#/paquetes" : "#/cotizaciones";
       }
       catch (err) { toast("No se pudo eliminar.", "error"); }
       return;
@@ -2620,11 +2705,13 @@
     if (h === "#/ajustes") return vistaAjustes();
     if (h === "#/negocio" && TE.panelNegocio) { actual = null; return TE.panelNegocio.vista(); }
     if (h === "#/cotizaciones") return vistaLista();
+    if (h === "#/paquetes" && TE.panelPaquetes) { actual = null; sucio = false; return TE.panelPaquetes.vista(); }
     actual = null;
     var vCRM = TE.panelVistas && TE.panelVistas.resolver(h);
     if (vCRM) { cache = await TE.db.listar().catch(function () { return cache; }); return vCRM(); }
-    if (h.indexOf("#/nueva") === 0) {
-      var q = TE.nueva();
+    if (h.indexOf("#/nueva") === 0 || h === "#/nuevo-paquete") {
+      var tipoWeb = h === "#/nuevo-paquete" ? "paquete" : h.indexOf("#/nueva-salida") === 0 ? "grupo" : "";
+      var q = tipoWeb ? TE.nuevoPaquete(tipoWeb) : TE.nueva();
       var deSeg = (h.match(/[?&]seguimiento=([^&]+)/) || [])[1];
       q.datos.precios.moneda = (window.TE_CONFIG || {}).MONEDA || "USD";
       try {
@@ -2649,6 +2736,7 @@
         try { cache = await TE.db.listar(); } catch (e) {}
         enc = cache.find(function (x) { return x.id === id; });
       }
+      if (!enc) { try { enc = (await TE.db.listarPaquetes()).find(function (x) { return x.id === id; }); } catch (e) {} }
       if (!enc) { toast("No se encontró esa cotización.", "error"); location.hash = "#/cotizaciones"; return; }
       var copia = JSON.parse(JSON.stringify(enc));
       var base = TE.nueva().datos;  // completa campos que falten en cotizaciones viejas

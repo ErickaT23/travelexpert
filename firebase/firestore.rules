@@ -29,6 +29,13 @@ service cloud.firestore {
       allow list, create, update, delete: if esAdmin();
     }
 
+    // Paquetes y salidas en grupo de la web. Cualquiera ve los que están publicados
+    // (la web los lista y cada uno tiene su página); los ocultos no se ven. Solo un administrador los cambia.
+    match /paquetes/{slug} {
+      allow get, list: if esAdmin() || resource.data.visible == true;
+      allow create, update, delete: if esAdmin();
+    }
+
     // Mi negocio: WhatsApp, redes y textos de la web. Cualquiera los puede leer
     // (la web los necesita); solo un administrador los cambia.
     match /sitio/{id} {
